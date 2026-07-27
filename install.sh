@@ -10,6 +10,7 @@ PACKAGES=(
     "qt5-wayland"
     "qt6-wayland"
     "noto-fonts"
+    "noto-fonts-emoji"
     "inter-font"
     "ttf-nerd-fonts-symbols"
     "kitty"
