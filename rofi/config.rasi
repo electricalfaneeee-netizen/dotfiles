@@ -1,0 +1,6 @@
+@theme "theme.rasi"
+
+configuration {
+    scroll-method: 1;
+    display-drun: "";
+}

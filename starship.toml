@@ -1,7 +1,3 @@
-# ==================================================
-# Dark Sage Monochrome Starship Prompt
-# ==================================================
-
 add_newline = false
 command_timeout = 800
 
@@ -18,59 +14,51 @@ $line_break\
 $character
 """
 
-# ---------------- OS ----------------
 [os]
 disabled = false
-style = "fg:#7E8F83"
+style = "fg:#90cef4"
 symbols = { Arch = " " }
 
-# ---------------- User / Host ----------------
 [username]
 show_always = true
-style_user = "fg:#E6E8E5"
-style_root = "fg:#B86A64"
+style_user = "fg:#dfe3e7"
+style_root = "fg:#ffb4ab"
 format = "[$user]($style)"
 
 [hostname]
 ssh_only = false
-style = "fg:#A7AAA8"
+style = "fg:#c1c7cd"
 format = "[@$hostname]($style) "
 
-# ---------------- Directory ----------------
 [directory]
-style = "fg:#7E8F83"
-read_only_style = "fg:#C2AA72"
+style = "fg:#90cef4"
+read_only_style = "fg:#cbc1e9"
 format = "[$path]($style) "
 truncation_length = 3
 truncate_to_repo = true
 
-# ---------------- Git ----------------
 [git_branch]
 symbol = " "
-style = "fg:#5F7064"
+style = "fg:#c5e7ff"
 format = "[$symbol$branch]($style) "
 
 [git_status]
-style = "fg:#8F7A76"
+style = "fg:#b6c9d8"
 format = "[$all_status$ahead_behind]($style) "
 
-# ---------------- Command Duration ----------------
 [cmd_duration]
 min_time = 500
-style = "fg:#948B79"
-format = "[󱎫 $duration]($style) "
+style = "fg:#cbc1e9"
+format = "[   $duration]($style) "
 
-# ---------------- Prompt Character ----------------
 [character]
-success_symbol = "[❯](fg:#7AA487)"
-error_symbol = "[❯](fg:#B86A64)"
-vimcmd_symbol = "[❮](fg:#7E8F83)"
+success_symbol = "[❯](fg:#cbc1e9)"
+error_symbol = "[❯](fg:#ffb4ab)"
+vimcmd_symbol = "[❮](fg:#e7deff)"
 
-# ---------------- Fill ----------------
 [fill]
 symbol = " "
 
-# ---------------- Disable Noise ----------------
 [package]
 disabled = true
 

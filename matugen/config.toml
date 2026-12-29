@@ -1,0 +1,41 @@
+[config]
+reload_apps = true
+set_wallpaper = true
+wallpaper_tool = "hyprpaper"
+
+[config.custom_colors]
+term_red     = { color = "#f7768e", blend = true }
+term_green   = { color = "#9ece6a", blend = true }
+term_yellow  = { color = "#e0af68", blend = true }
+term_blue    = { color = "#7aa2f7", blend = true }
+term_cyan    = { color = "#7dcfff", blend = true }
+
+[templates.quickshell]
+input_path = "~/.dotfiles/matugen/templates/Visual.qml"
+output_path = "~/.dotfiles/quickshell/theme/Visual.qml"
+
+[templates.hyprland]
+input_path = "~/.dotfiles/matugen/templates/hyprcolors.lua"
+output_path = "~/.dotfiles/hypr/hyprcolors.lua"
+post_hook = "hyprctl reload"
+
+[templates.hyprlock]
+input_path = "~/.dotfiles/matugen/templates/hyprlock-colors.conf"
+output_path = "~/.dotfiles/hypr/hyprlock-colors.conf"
+
+[templates.rofi]
+input_path = "~/.dotfiles/matugen/templates/colors.rasi"
+output_path = "~/.dotfiles/rofi/colors.rasi"
+
+[templates.nvim]
+input_path = "~/.dotfiles/matugen/templates/nvimcolors.lua"
+output_path = "~/.dotfiles/nvim/colors/nvimcolors.lua"
+post_hook = "pkill -SIGUSR1 nvim"
+
+[templates.kitty]
+input_path = "~/.dotfiles/matugen/templates/kittycolors.conf"
+output_path = "~/.dotfiles/kitty/kittycolors.conf"
+
+[templates.starship]
+input_path = "~/.config/matugen/templates/starship.toml"
+output_path = "~/.config/starship.toml"
