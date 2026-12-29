@@ -43,7 +43,7 @@
 
 1. Clone this repository into `~/.dotfiles`:
    ```bash
-   git clone https://github.com ~/.dotfiles
+   git clone https://github.com/electricalfaneeee-netizen/dotfiles/ ~/.dotfiles
    cd ~/.dotfiles
    ```
 
