@@ -8,4 +8,4 @@ nvim/colors/nvimcolors.lua
 /starship.toml
 
 # NVim lazy-lock
-nvim/lazy-lock
+nvim/lazy-lock.json
