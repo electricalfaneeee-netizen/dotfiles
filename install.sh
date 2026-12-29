@@ -81,7 +81,7 @@ init_theme() {
     FIRST_WALL=$(find "$DOTFILES_DIR/wallpapers" -maxdepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort | head -n1)
     if [ -n "${FIRST_WALL:-}" ] && command -v matugen &>/dev/null; then
         echo ":: Generating initial Material You palette from $FIRST_WALL..."
-        matugen image "$FIRST_WALL" -t scheme-fidelity
+        matugen image "$FIRST_WALL" -t scheme-smart --source-color-index 0
     fi
 }
 
