@@ -5,5 +5,4 @@ hypr/hyprcolors.lua
 hypr/hyprlock-colors.conf
 kitty/kittycolors.conf
 nvim/colors/nvimcolors.lua
-starship.toml
-!matugen/templates/starship.toml
+/starship.toml
