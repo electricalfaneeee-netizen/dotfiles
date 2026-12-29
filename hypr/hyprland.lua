@@ -50,11 +50,11 @@ hl.monitor({
 -----------------------
 
 hl.on("hyprland.start", function ()
-   hl.exec_cmd("uwsm app -- hyprlock --immediate-render") 
-   hl.exec_cmd("uwsm app -- qs")
-   hl.exec_cmd("uwsm app -- hyprpaper")
-   hl.exec_cmd("uwsm app -- mako")
+   hl.exec_cmd("uwsm app -- awww-daemon")
    hl.exec_cmd("uwsm app -- copyq")
+   hl.exec_cmd("uwsm app -- hyprlock --immediate-render") 
+   hl.exec_cmd("uwsm app -- mako")
+   hl.exec_cmd("uwsm app -- qs")
    -- hl.exec_cmd("hyprctl setcursor Bibata-Modern-Ice 45")
 end)
 
