@@ -33,6 +33,7 @@ PACKAGES=(
     "imagemagick"
     "rofi"
     "matugen"
+    "awww"
 )
 
 install_packages() {
