@@ -6,3 +6,6 @@ hypr/hyprlock-colors.conf
 kitty/kittycolors.conf
 nvim/colors/nvimcolors.lua
 /starship.toml
+
+# NVim lazy-lock
+nvim/lazy-lock
