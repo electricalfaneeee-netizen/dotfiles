@@ -1,64 +1,93 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+DOTFILES_DIR="$HOME/.dotfiles"
 
 PACKAGES=(
-    "btop"
+    # Core Wayland & Hyprland
     "hyprland"
-    "pipewire"
-    "wireplumber"
+    "uwsm"
     "xdg-desktop-portal-hyprland"
     "hyprpolkitagent"
     "qt5-wayland"
     "qt6-wayland"
+
+    # Shell, Lockscreen & Wallpaper Engine
+    "quickshell"
+    "hyprlock"
+    "greetd"
+    "awww"
+    "matugen"
+    "rofi"
+    "mako"
+    "copyq"
+
+    # Hardware & System Utilities (Sliders, Toggles, OSD)
+    "pipewire"
+    "wireplumber"
+    "brightnessctl"
+    "networkmanager"
+    "bluez"
+    "bluez-utils"
+    "jq"
+    "imagemagick"
+
+    # Terminal, Editor & CLI
+    "kitty"
+    "neovim"
+    "starship"
+    "btop"
+    "yazi"
+    "ffmpeg"
+    "7zip"
+    "fd"
+    "ripgrep"
+    "resvg"
+    "libnewt"
+
+    # Fonts
     "noto-fonts"
     "noto-fonts-emoji"
     "inter-font"
     "ttf-nerd-fonts-symbols"
     "ttc-iosevka-ss14"
-    "kitty"
-    "uwsm"
-    "libnewt"
-    "hyprlock"
-    "greetd"
-    "quickshell"
-    "mako"
-    "starship"
-    "copyq"
-    "yazi"
-    "ffmpeg"
-    "7zip"
-    "jq"
-    "fd"
-    "ripgrep"
-    "resvg"
-    "imagemagick"
-    "rofi"
-    "matugen"
-    "awww"
 )
 
 install_packages() {
-    echo "Updating system and package databases..."
-    sudo pacman -Syu --noconfirm
-
-    echo "Starting package installation..."
-    for package in "${PACKAGES[@]}"; do
-        echo "Installing $package..."
-        # Use -S to install, --noconfirm to automate "yes" to prompts
-        sudo pacman -S "$package" --noconfirm || echo "Failed to install $package"
-    done
-
-    echo "Installation complete."
+    echo ":: Updating system and installing packages..."
+    sudo pacman -Syu --needed --noconfirm "${PACKAGES[@]}"
 }
 
-# Run the function
-install_packages
+link_configs() {
+    echo ":: Linking dotfiles into ~/.config..."
+    mkdir -p "$HOME/.config"
 
-ln -sr ~/.dotfiles/nvim/ ~/.config/nvim
-ln -sr ~/.dotfiles/hypr/ ~/.config/hypr
-ln -sr ~/.dotfiles/quickshell/ ~/.config/quickshell
-ln -sr ~/.dotfiles/mako/ ~/.config/mako
-ln -s ~/.dotfiles/starship.toml ~/.config/starship.toml
-ln -sr ~/.dotfiles/kitty/ ~/.config/kitty
-ln -sr ~/.dotfiles/rofi/ ~/.config/rofi
-ln -s ~/.dotfiles/.bashrc ~/.bashrc
-ln -sr ~/.dotfiles/matugen ~/.config/matugen
+    ln -sfn "$DOTFILES_DIR/nvim" "$HOME/.config/nvim"
+    ln -sfn "$DOTFILES_DIR/hypr" "$HOME/.config/hypr"
+    ln -sfn "$DOTFILES_DIR/quickshell" "$HOME/.config/quickshell"
+    ln -sfn "$DOTFILES_DIR/mako" "$HOME/.config/mako"
+    ln -sfn "$DOTFILES_DIR/kitty" "$HOME/.config/kitty"
+    ln -sfn "$DOTFILES_DIR/rofi" "$HOME/.config/rofi"
+    ln -sfn "$DOTFILES_DIR/matugen" "$HOME/.config/matugen"
+    ln -sfn "$DOTFILES_DIR/starship.toml" "$HOME/.config/starship.toml"
+    ln -sfn "$DOTFILES_DIR/.bashrc" "$HOME/.bashrc"
+}
+
+init_theme() {
+    echo ":: Enabling core services..."
+    sudo systemctl enable --now NetworkManager bluetooth 2>/dev/null || true
+
+    # Generate initial matugen files directly from $DOTFILES_DIR/wallpapers
+    FIRST_WALL=$(find "$DOTFILES_DIR/wallpapers" -maxdepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort | head -n1)
+    if [ -n "${FIRST_WALL:-}" ] && command -v matugen &>/dev/null; then
+        echo ":: Generating initial Material You palette from $FIRST_WALL..."
+        matugen image "$FIRST_WALL" -t scheme-fidelity
+    fi
+}
+
+install_packages
+link_configs
+init_theme
+
+echo ":: Done! Reboot or start Hyprland via UWSM."
+
