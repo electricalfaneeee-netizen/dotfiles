@@ -4,6 +4,6 @@ return {
 	"nvim-tree/nvim-web-devicons",
     },
     opts = {
-	theme = "sage_calm",
+	theme = "ichor",
     },
 }

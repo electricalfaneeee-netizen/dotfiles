@@ -13,15 +13,26 @@ PACKAGES=(
     "noto-fonts-emoji"
     "inter-font"
     "ttf-nerd-fonts-symbols"
+    "ttc-iosevka-ss14"
     "kitty"
     "uwsm"
     "libnewt"
     "hyprlock"
-    "hyprpaper"
     "greetd"
     "quickshell"
     "mako"
     "starship"
+    "copyq"
+    "yazi"
+    "ffmpeg"
+    "7zip"
+    "jq"
+    "fd"
+    "ripgrep"
+    "resvg"
+    "imagemagick"
+    "rofi"
+    "matugen"
 )
 
 install_packages() {
@@ -46,3 +57,7 @@ ln -sr ~/.dotfiles/hypr/ ~/.config/hypr
 ln -sr ~/.dotfiles/quickshell/ ~/.config/quickshell
 ln -sr ~/.dotfiles/mako/ ~/.config/mako
 ln -s ~/.dotfiles/starship.toml ~/.config/starship.toml
+ln -sr ~/.dotfiles/kitty/ ~/.config/kitty
+ln -sr ~/.dotfiles/rofi/ ~/.config/rofi
+ln -s ~/.dotfiles/.bashrc ~/.bashrc
+ln -sr ~/.dotfiles/matugen ~/.config/matugen
