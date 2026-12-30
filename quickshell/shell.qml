@@ -3,6 +3,7 @@ import "services"
 import "modules/bar"
 import "modules/sidepanel"
 import "modules/osd"
+import "modules/wallpaper"
 
 import Quickshell
 
@@ -22,6 +23,10 @@ ShellRoot {
 	    }
 
 	    Osd {
+		screen: modelData
+	    }
+
+	    WallpaperWheel {
 		screen: modelData
 	    }
 	}
