@@ -2,7 +2,6 @@ import "../../theme"
 import "../../services/"
 
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
@@ -10,11 +9,10 @@ import QtQuick.Layouts
 PanelWindow {
     id: sidePanelWindow
     exclusionMode: ExclusionMode.Ignore
+    visible: panelContent.x < implicitWidth
 
-    visible: true
-
-    implicitHeight: screen.height - Scaling.px(70)
-    implicitWidth: Scaling.px(500)
+    implicitHeight: screen.height - Scaling.px(63)
+    implicitWidth: Scaling.px(440)
     color: "transparent"
 
     anchors {
@@ -22,59 +20,46 @@ PanelWindow {
         right: true
     }
 
-    mask: Region {
-        item: panelContent
-    }
+    mask: Region { item: panelContent }
 
     Rectangle {
         id: panelContent
         implicitWidth: parent.width
         implicitHeight: parent.height
-        bottomLeftRadius: Scaling.px(24)
-        color: Qt.alpha(Visual.surfaceContainerLow, 0.88)
-
+        bottomLeftRadius: Scaling.px(22)
+        color: Qt.alpha(Visual.surfaceContainerLow, 0.90)
+        border.width: 1
+        border.color: Qt.alpha(Visual.outlineVariant, 0.55)
         clip: true
 
+        // Top seam mask so Bar & SidePanel fuse into one continuous surface
+        Rectangle {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 1
+            height: 2
+            color: Qt.alpha(Visual.surfaceContainerLow, 0.90)
+            z: 2
+        }
+
         states: [
-            State {
-                name: "closed"
-                when: !PanelState.isOpen
-                PropertyChanges { target: panelContent; x: Scaling.px(500) }
-            },
-            State {
-                name: "open"
-                when: PanelState.isOpen
-                PropertyChanges { target: panelContent; x: 0 }
-            }
+            State { name: "closed"; when: !PanelState.isOpen; PropertyChanges { target: panelContent; x: Scaling.px(440) } },
+            State { name: "open";   when: PanelState.isOpen;  PropertyChanges { target: panelContent; x: 0 } }
         ]
 
         transitions: [
-            Transition {
-                from: "closed"; to: "open"
-                NumberAnimation { property: "x"; duration: 250; easing.type: Easing.OutQuart }
-            },
-            Transition {
-                from: "open"; to: "closed"
-                NumberAnimation { property: "x"; duration: 250; easing.type: Easing.OutQuart }
-            }
+            Transition { from: "closed"; to: "open"; NumberAnimation { property: "x"; duration: 250; easing.type: Easing.OutQuart } },
+            Transition { from: "open"; to: "closed"; NumberAnimation { property: "x"; duration: 220; easing.type: Easing.OutQuart } }
         ]
-
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: Scaling.px(4)
-            color: "transparent"
-            border.width: 1
-            border.color: Qt.alpha(Visual.tertiaryContainer, 0.75)
-            bottomLeftRadius: Scaling.px(20)
-        }
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: Scaling.px(40)
-            spacing: Scaling.px(15)
+            anchors.margins: Scaling.px(24)
+            spacing: Scaling.px(16)
 
             Sliders {}
-
+            Item { Layout.fillHeight: true }
             PowerRow {}
         }
     }

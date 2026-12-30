@@ -8,27 +8,27 @@ import QtQuick.Layouts
 
 Rectangle {
     Layout.fillWidth: true
-    implicitHeight: Scaling.px(118)
+    implicitHeight: Scaling.px(114)
     radius: Scaling.px(14)
     color: Visual.surfaceContainer
     border.width: 1
-    border.color: Visual.tertiaryContainer
+    border.color: Qt.alpha(Visual.outlineVariant, 0.5)
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: Scaling.px(15)
-        spacing: Scaling.px(5)
+        anchors.margins: Scaling.px(16)
+        spacing: Scaling.px(12)
 
+        // Volume Row
         RowLayout {
             Layout.fillWidth: true
-	    Layout.rightMargin: 5
-            spacing: Scaling.px(10)
+            spacing: Scaling.px(12)
 
             Text {
                 text: Audio.muted ? "" : ""
-                font.pixelSize: Scaling.sp(15)
+                font { family: "Symbols Nerd Font"; pixelSize: Scaling.sp(16) }
                 color: Audio.muted ? Visual.error : Visual.tertiary
-                Layout.preferredWidth: Scaling.px(24)
+                Layout.preferredWidth: Scaling.px(22)
                 horizontalAlignment: Text.AlignHCenter
                 Layout.alignment: Qt.AlignVCenter
             }
@@ -36,13 +36,14 @@ Rectangle {
             Rectangle {
                 id: volumeSlider
                 Layout.fillWidth: true
-                implicitHeight: Scaling.px(20)
+                implicitHeight: Scaling.px(18)
                 radius: height / 2
                 color: Visual.background
                 border.width: 1
-                border.color: Visual.outlineVariant
+                border.color: Qt.alpha(Visual.outlineVariant, 0.45)
 
                 Rectangle {
+                    id: volFill
                     height: parent.height
                     width: height + (parent.width - height) * volumeSliderArea.progress
                     radius: parent.radius
@@ -50,13 +51,25 @@ Rectangle {
 
                     Behavior on width {
                         enabled: !volumeSliderArea.pressed
-                        NumberAnimation { duration: 60 }
+                        NumberAnimation { duration: 70; easing.type: Easing.OutQuad }
+                    }
+
+                    // Subtle tactile cap dot inside the right end of the fill
+                    Rectangle {
+                        anchors.right: parent.right
+                        anchors.rightMargin: Scaling.px(6)
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Scaling.px(6)
+                        height: Scaling.px(6)
+                        radius: width / 2
+                        color: Audio.muted ? Visual.background : Visual.textOnPrimary
                     }
                 }
 
                 MouseArea {
                     id: volumeSliderArea
                     anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
                     property real progress: Audio.currentVolume
 
                     Connections {
@@ -83,26 +96,26 @@ Rectangle {
                 }
             }
 
-	    Text {
-		text: " " + Math.round(Audio.currentVolume * 100) + "%"
-                font.pixelSize: Scaling.sp(15)
-                color: Audio.muted ? Visual.onSurfaceVariant : Visual.tertiary
-                Layout.preferredWidth: Scaling.px(24)
-                horizontalAlignment: Text.AlignHCenter
+            Text {
+                text: Math.round(Audio.currentVolume * 100) + "%"
+                font { family: Visual.fontFamily; pixelSize: Scaling.sp(13); weight: Font.Medium }
+                color: Audio.muted ? Visual.onSurfaceVariant : Visual.onSurface
+                Layout.preferredWidth: Scaling.px(42)
+                horizontalAlignment: Text.AlignRight
                 Layout.alignment: Qt.AlignVCenter
-	    }
+            }
         }
 
+        // Brightness Row
         RowLayout {
             Layout.fillWidth: true
-	    Layout.rightMargin: 5
-            spacing: Scaling.px(10)
+            spacing: Scaling.px(12)
 
             Text {
                 text: "☀"
-                font.pixelSize: Scaling.sp(20)
+                font { family: "Symbols Nerd Font"; pixelSize: Scaling.sp(25) }
                 color: Visual.tertiary
-                Layout.preferredWidth: Scaling.px(24)
+                Layout.preferredWidth: Scaling.px(22)
                 horizontalAlignment: Text.AlignHCenter
                 Layout.alignment: Qt.AlignVCenter
             }
@@ -110,11 +123,11 @@ Rectangle {
             Rectangle {
                 id: brightnessSlider
                 Layout.fillWidth: true
-                implicitHeight: Scaling.px(20)
+                implicitHeight: Scaling.px(18)
                 radius: height / 2
                 color: Visual.background
                 border.width: 1
-                border.color: Visual.outlineVariant
+                border.color: Qt.alpha(Visual.outlineVariant, 0.45)
 
                 Process { id: brightnessProc }
 
@@ -126,13 +139,24 @@ Rectangle {
 
                     Behavior on width {
                         enabled: !brightnessSliderArea.pressed
-                        NumberAnimation { duration: 60 }
+                        NumberAnimation { duration: 70; easing.type: Easing.OutQuad }
+                    }
+
+                    Rectangle {
+                        anchors.right: parent.right
+                        anchors.rightMargin: Scaling.px(6)
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Scaling.px(6)
+                        height: Scaling.px(6)
+                        radius: width / 2
+                        color: Visual.textOnPrimary
                     }
                 }
 
                 MouseArea {
                     id: brightnessSliderArea
                     anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
                     property real progress: Brightness.currentBrightness
 
                     Binding {
@@ -170,14 +194,15 @@ Rectangle {
                     onReleased: applyBrightness()
                 }
             }
-	    Text {
-		text: " " + Math.round(Brightness.currentBrightness * 100) + "%"
-                font.pixelSize: Scaling.sp(15)
-                color: Visual.tertiary
-                Layout.preferredWidth: Scaling.px(24)
-                horizontalAlignment: Text.AlignHCenter
+
+            Text {
+                text: Math.round(Brightness.currentBrightness * 100) + "%"
+                font { family: Visual.fontFamily; pixelSize: Scaling.sp(13); weight: Font.Medium }
+                color: Visual.onSurface
+                Layout.preferredWidth: Scaling.px(42)
+                horizontalAlignment: Text.AlignRight
                 Layout.alignment: Qt.AlignVCenter
-	    }
+            }
         }
     }
 }
