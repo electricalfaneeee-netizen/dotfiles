@@ -23,7 +23,7 @@
 require("applications")
 require("aesthetics")
 require("animations")
-require("compositerrules")
+require("compositorrules")
 require("hyprcolors")
 require("keybinds")
 
