@@ -8,85 +8,100 @@ import QtQuick.Effects
 
 Item {
     id: circadianNode
-    implicitHeight: Scaling.px(100)
-    implicitWidth: Scaling.px(300)
+    implicitHeight: Scaling.px(88)
+    implicitWidth: Scaling.px(292)
 
-    property string rotWallPath: Wallpaper.rotationSlots[index] ?? ""
-    property bool isSelected: Wallpaper.selectedSlot === index
-    property bool isActive: Wallpaper.activeSlot === index
+    readonly property string rotWallPath: Wallpaper.rotationSlots[index] ?? ""
+    readonly property bool isSelected: Wallpaper.selectedSlot === index
+    readonly property bool isActive: Wallpaper.activeSlot === index
+    readonly property bool highlighted: circadianMouse.containsMouse
+    readonly property string slotLabel: index === 0 ? "DAWN" : (index === 1 ? "NOON" : "DUSK")
 
-    scale: circadianMouse.pressed ? 0.95 : (circadianMouse.containsMouse || isSelected ? 1.06 : 1.0)
+    scale: circadianMouse.pressed ? 0.96 : ((highlighted || isSelected) ? 1.04 : 1.0)
     Behavior on scale {
-	NumberAnimation { duration: 160; easing.type: Easing.OutQuart }
+        NumberAnimation { duration: 160; easing.type: Easing.OutQuart }
     }
 
     ClippingRectangle {
-	id: pillClip
-	anchors.fill: parent
-	radius: parent.height / 2
-	color: Visual.surfaceContainerHigh
+        id: pillClip
+        anchors.fill: parent
+        radius: height / 2
+        color: Visual.surfaceContainerHigh
 
-	layer.enabled: true
-	layer.effect: MultiEffect {
-	    saturation: !Wallpaper.autoRotate ? -1.0 : 0.0
-	    Behavior on saturation { NumberAnimation { duration: 200; easing.type: Easing.OutQuart } }
-	}
+        layer.enabled: !Wallpaper.autoRotate
+        layer.effect: MultiEffect {
+            saturation: !Wallpaper.autoRotate ? -1.0 : 0.0
+            Behavior on saturation { NumberAnimation { duration: 200; easing.type: Easing.OutQuart } }
+        }
 
-	Image {
-	    anchors.fill: parent
-	    source: Qt.resolvedUrl(circadianNode.rotWallPath)
-	    fillMode: Image.PreserveAspectCrop
-	    sourceSize.width: Scaling.px(400)
-	    sourceSize.height: Scaling.px(200)
-	}
+        Image {
+            anchors.fill: parent
+            source: circadianNode.rotWallPath ? Qt.resolvedUrl(circadianNode.rotWallPath) : ""
+            fillMode: Image.PreserveAspectCrop
+            sourceSize.width: Scaling.px(420)
+            sourceSize.height: Scaling.px(180)
+            asynchronous: true
+        }
 
-	Text {
-	    anchors.centerIn: parent
-	    text: index === 0 ? "DAWN" : (index === 1 ? "NOON" : "DUSK")
+        // Soft tonal scrim for crisp label legibility over any wallpaper
+        Rectangle {
+            anchors.fill: parent
+            color: circadianNode.isSelected
+                   ? Qt.alpha(Visual.tertiaryContainer, 0.55)
+                   : Qt.alpha(Visual.background, circadianNode.isActive ? 0.35 : 0.48)
 
-	    color: circadianNode.isSelected
-		   ? Visual.tertiary
-		   : Visual.onSurface
+            Behavior on color { ColorAnimation { duration: 160 } }
+        }
 
-	    font {
-		family: Visual.fontFamily
-		pixelSize: Scaling.sp(13)
-		bold: true
-		letterSpacing: 2.2
-	    }
+        Text {
+            anchors.centerIn: parent
+            text: circadianNode.slotLabel
 
-	    style: Text.Outline
-	    styleColor: Qt.alpha(Visual.background, 0.85)
+            color: circadianNode.isSelected
+                   ? Visual.textOnTertiaryContainer
+                   : (circadianNode.isActive ? Visual.primary : Visual.onSurface)
 
-	    Behavior on color { ColorAnimation { duration: 150 } }
-	}
+            font {
+                family: Visual.fontFamily
+                pixelSize: Scaling.sp(13)
+                weight: Font.DemiBold
+                letterSpacing: 3.0
+            }
+
+            Behavior on color { ColorAnimation { duration: 150 } }
+        }
     }
 
     Rectangle {
-	anchors.fill: parent
-	radius: parent.height / 2
-	color: "transparent"
-	border.width: (circadianNode.isSelected || circadianNode.isActive) ? 2 : 1
-	border.color: (circadianNode.isSelected || circadianNode.isActive || circadianMouse.containsMouse)
-		      ? Visual.tertiary
-		      : Qt.alpha(Visual.outlineVariant, 0.65)
+        anchors.fill: parent
+        radius: height / 2
+        color: "transparent"
+        border.width: (circadianNode.isSelected || circadianNode.isActive) ? 2 : 1
+        border.color: circadianNode.isSelected
+                      ? Visual.tertiary
+                      : (circadianNode.isActive
+                         ? Visual.primary
+                         : (circadianNode.highlighted
+                            ? Qt.alpha(Visual.onSurfaceVariant, 0.85)
+                            : Qt.alpha(Visual.outlineVariant, 0.55)))
 
-	Behavior on border.color { ColorAnimation { duration: 150 } }
+        Behavior on border.color { ColorAnimation { duration: 150 } }
     }
 
     MouseArea {
-	id: circadianMouse
-	anchors.fill: parent
-	hoverEnabled: true
-	acceptedButtons: Qt.LeftButton | Qt.RightButton
-	cursorShape: Qt.PointingHandCursor
-	onClicked: (mouse) => {
-	    if (mouse.button === Qt.RightButton) {
-		Wallpaper.toggleAutoRotate() // Or Wallpaper.autoRotate = !Wallpaper.autoRotate
-	    } else {
-		Wallpaper.selectSlot(index)
-	    }
-	}
+        id: circadianMouse
+        anchors.fill: parent
+        enabled: Wallpaper.wheelOpen
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        cursorShape: Qt.PointingHandCursor
+        onClicked: (mouse) => {
+            if (mouse.button === Qt.RightButton) {
+                Wallpaper.toggleAutoRotate()
+            } else {
+                Wallpaper.selectSlot(index)
+            }
+        }
     }
 }
 

@@ -24,7 +24,6 @@ PanelWindow {
         right: true
     }
 
-    // Trigger on wheelOpen rather than visible so closing fade-out releases focus immediately
     Connections {
         target: Wallpaper
         function onWheelOpenChanged() {
@@ -34,17 +33,15 @@ PanelWindow {
         }
     }
 
-
-    // Dimmed backdrop scrim with smooth fade
     Rectangle {
         id: scrim
         anchors.fill: parent
-        color: Qt.alpha(Visual.background, 0.65)
+        color: Qt.alpha(Visual.background, 0.68)
         opacity: Wallpaper.wheelOpen ? 1.0 : 0.0
 
         Keys.onEscapePressed: {
             if (Wallpaper.selectedSlot !== -1) {
-                Wallpaper.selectedSlot = -1 // Cancel slot assignment first
+                Wallpaper.selectedSlot = -1
             } else {
                 Wallpaper.toggleWheel()
             }
@@ -56,6 +53,7 @@ PanelWindow {
 
         MouseArea {
             anchors.fill: parent
+            enabled: Wallpaper.wheelOpen
             onClicked: {
                 Wallpaper.selectedSlot = -1
                 Wallpaper.toggleWheel()
@@ -65,37 +63,42 @@ PanelWindow {
         // Main Orbital Ring Base
         Rectangle {
             id: wallpaperWheel
-            implicitHeight: Scaling.px(760)
-            implicitWidth: Scaling.px(760)
+            implicitHeight: Scaling.px(780)
+            implicitWidth: Scaling.px(780)
             radius: height / 2
-            color: Qt.alpha(Visual.surfaceContainerLow, 0.90)
+            color: Qt.alpha(Visual.surfaceContainerLow, 0.88)
             border.width: 1
-            border.color: Qt.alpha(Visual.outlineVariant, 0.55)
+            border.color: Wallpaper.selectedSlot !== -1
+                          ? Qt.alpha(Visual.tertiary, 0.45)
+                          : Qt.alpha(Visual.outlineVariant, 0.45)
             anchors.centerIn: parent
+
+            Behavior on border.color { ColorAnimation { duration: 180 } }
 
             scale: Wallpaper.wheelOpen ? 1.0 : 0.94
             Behavior on scale {
                 NumberAnimation { duration: 240; easing.type: Easing.OutQuart }
             }
 
-            property real centerX: width / 2
-            property real centerY: height / 2
-            property real orbitRadius: width / 2
+            readonly property real centerX: width / 2
+            readonly property real centerY: height / 2
+            readonly property real orbitRadius: width / 2
 
             // Block clicks inside the wheel from closing the scrim
             MouseArea {
                 anchors.fill: parent
+                enabled: Wallpaper.wheelOpen
             }
 
-            // Subtle orbital guide track connecting the circular thumbnails
+            // Subtle inner aperture ring framing the circadian stack
             Rectangle {
                 anchors.centerIn: parent
-                width: wallpaperWheel.orbitRadius * 2
+                width: Scaling.px(440)
                 height: width
                 radius: width / 2
-                color: "transparent"
+                color: Qt.alpha(Visual.surfaceContainer, 0.55)
                 border.width: 1
-                border.color: Qt.alpha(Visual.outlineVariant, 0.30)
+                border.color: Qt.alpha(Visual.outlineVariant, 0.22)
             }
 
             Repeater {
@@ -103,18 +106,17 @@ PanelWindow {
                 model: Wallpaper.allWallpapers.length
 
                 delegate: WheelItemDelegate {}
-	    }
+            }
 
             ColumnLayout {
                 anchors.centerIn: parent
-                anchors.margins: Scaling.px(50)
-                spacing: Scaling.px(50)
+                spacing: Scaling.px(24)
 
                 Repeater {
                     id: circadianRepeater
                     model: 3
-		    delegate: CircadianPillDelegate{}
-		}
+                    delegate: CircadianPillDelegate {}
+                }
             }
         }
     }
