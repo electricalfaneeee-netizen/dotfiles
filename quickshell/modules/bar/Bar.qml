@@ -53,6 +53,7 @@ PanelWindow {
 
             Item { Layout.fillWidth: true }
 
+	    WallpaperButton {}
             SysInfo {}
             MenuButton {}
         }
