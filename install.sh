@@ -77,11 +77,15 @@ init_theme() {
     echo ":: Enabling core services..."
     sudo systemctl enable --now NetworkManager bluetooth 2>/dev/null || true
 
+    echo ":: Starting awww daemon"
+    awww-daemon
+
     # Generate initial matugen files directly from $DOTFILES_DIR/wallpapers
     FIRST_WALL=$(find "$DOTFILES_DIR/wallpapers" -maxdepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort | head -n1)
     if [ -n "${FIRST_WALL:-}" ] && command -v matugen &>/dev/null; then
         echo ":: Generating initial Material You palette from $FIRST_WALL..."
         matugen image "$FIRST_WALL" -t scheme-smart --source-color-index 0
+	awww img $FIRST_WALL --transition-type grow --transition-pos 0.85,0.08 --transition-duration 1.2 --transition-fps 60
     fi
 }
 
