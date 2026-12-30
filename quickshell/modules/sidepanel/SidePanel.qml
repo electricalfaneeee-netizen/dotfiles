@@ -9,7 +9,7 @@ import QtQuick.Layouts
 PanelWindow {
     id: sidePanelWindow
     exclusionMode: ExclusionMode.Ignore
-    visible: panelContent.x < implicitWidth
+    visible: true
 
     implicitHeight: screen.height - Scaling.px(63)
     implicitWidth: Scaling.px(440)
