@@ -62,6 +62,7 @@ link_configs() {
     echo ":: Linking dotfiles into ~/.config..."
     mkdir -p "$HOME/.config"
 
+    ln -sfn "$DOTFILES_DIR/wallpapers" "$HOME/.config/wallpapers"
     ln -sfn "$DOTFILES_DIR/nvim" "$HOME/.config/nvim"
     ln -sfn "$DOTFILES_DIR/hypr" "$HOME/.config/hypr"
     ln -sfn "$DOTFILES_DIR/quickshell" "$HOME/.config/quickshell"
