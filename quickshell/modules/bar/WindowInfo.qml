@@ -1,5 +1,6 @@
 import "../../theme"
 import "../../services/"
+
 import Quickshell
 import Quickshell.Io
 import QtQuick
