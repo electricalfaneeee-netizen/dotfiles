@@ -54,7 +54,7 @@ Singleton {
         if (manual) autoRotate = false
         currentWallpaper = path
 
-        const cmd = `awww img "${path}" --transition-type grow --transition-pos 0.85,0.08 --transition-duration 1.2 --transition-fps 60 && matugen image "${path}" -t scheme-smart --source-color-index 0`
+        const cmd = `awww img "${path}" --transition-type swipe --transition-angle 30 --transition-duration 1.2 --transition-fps 60 && matugen image "${path}" -t scheme-smart --source-color-index 0`
         applyProc.exec(["sh", "-c", cmd])
     }
 
