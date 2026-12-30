@@ -59,8 +59,30 @@ Singleton {
     }
 
     function replaceSlot(path, slot) {
-	if (!path || path === currentWallpaper) return
-	rotationSlots[slot] = path
+        if (!path || slot < 0 || slot > 2) return
+
+        const oldPath = rotationSlots[slot] || ""
+        const prefix = `0${slot + 1}_` // Produces 01_, 02_, or 03_
+
+        // Strip any existing 0#_ prefix from the incoming file just in case
+        const rawNewName = path.split("/").pop().replace(/^0\d_/, "")
+        const destPath = `${rotDir}/${prefix}${rawNewName}`
+
+        if (oldPath === destPath || path === destPath) return
+
+        // Shell script safely handles filenames with spaces via positional arguments ($1, $2, $3, $4)
+        const script = `
+            mkdir -p "$4"
+            if [ -n "$1" ] && [ -f "$1" ]; then
+                old_base=$(basename "$1")
+                clean_old=$(echo "$old_base" | sed -E 's/^0[0-9]+_//')
+                mv "$1" "$3/$clean_old"
+            fi
+            if [ -f "$2" ]; then
+                mv "$2" "$5"
+            fi
+        `
+        replaceProc.exec(["sh", "-c", script, "sh", oldPath, path, wallDir, rotDir, destPath])
     }
 
     function computeSlot(hour) {
