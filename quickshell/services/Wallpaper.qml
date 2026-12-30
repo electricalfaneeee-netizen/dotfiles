@@ -58,7 +58,7 @@ Singleton {
         applyProc.exec(["sh", "-c", cmd])
     }
 
-    function switchSlot(path, slot) {
+    function replaceSlot(path, slot) {
 	if (!path || path === currentWallpaper) return
 	rotationSlots[slot] = path
     }
