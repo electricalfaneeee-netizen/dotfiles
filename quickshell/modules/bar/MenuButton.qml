@@ -11,12 +11,12 @@ Rectangle {
     implicitWidth: Scaling.px(44)
     radius: Scaling.px(12)
 
-    color: btnMouse.containsMouse ? Visual.primaryContainer : Visual.surfaceContainer
+    color: menuBtnMouse.containsMouse ? Visual.primaryContainer : Visual.surfaceContainer
     border.width: 1
-    border.color: btnMouse.containsMouse
+    border.color: menuBtnMouse.containsMouse
                   ? Qt.alpha(Visual.tertiary, 0.75)
                   : Qt.alpha(Visual.outlineVariant, 0.5)
-    scale: btnMouse.pressed ? 0.94 : 1.0
+    scale: menuBtnMouse.pressed ? 0.94 : 1.0
 
     Behavior on color { ColorAnimation { duration: 150 } }
     Behavior on border.color { ColorAnimation { duration: 150 } }
@@ -25,13 +25,13 @@ Rectangle {
     Text {
         anchors.centerIn: parent
         text: "\uf002"
-        color: btnMouse.containsMouse ? Visual.tertiary : Visual.onSurface
+        color: menuBtnMouse.containsMouse ? Visual.tertiary : Visual.onSurface
         font { family: "Symbols Nerd Font"; pixelSize: Scaling.sp(16) }
         Behavior on color { ColorAnimation { duration: 150 } }
     }
 
     MouseArea {
-        id: btnMouse
+        id: menuBtnMouse
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
