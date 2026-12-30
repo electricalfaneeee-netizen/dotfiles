@@ -57,7 +57,7 @@ Item {
         Rectangle {
             visible: windowInfo.currentLayout !== ""
             implicitHeight: Scaling.px(22)
-            implicitWidth: layoutBadgeText.implicitWidth + Scaling.px(12)
+            implicitWidth: layoutBadgeText.implicitWidth + Scaling.px(11)
             radius: Scaling.px(7)
             color: Qt.alpha(Visual.surfaceContainer, 0.85)
             border.width: 1
