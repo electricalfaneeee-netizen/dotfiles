@@ -87,7 +87,7 @@ init_theme() {
     if [ -n "${FIRST_WALL:-}" ] && command -v matugen &>/dev/null; then
         echo ":: Generating initial Material You palette from $FIRST_WALL..."
         matugen image "$FIRST_WALL" -t scheme-smart --source-color-index 0
-	awww img "$FIRST_WALL" --transition-type swipe --transition-angle 30 --transition-duration 1.2 --transition-fps 60    fi
+	awww img "$FIRST_WALL" --transition-type wipe --transition-angle 30 --transition-duration 1.2 --transition-fps 60    fi
 }
 
 install_packages
