@@ -1,6 +1,5 @@
 import "../../theme"
 import "../../services/"
-
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -14,41 +13,37 @@ Item {
 
     visible: opacity > 0
     opacity: activeWindow.length > 0 ? 1.0 : 0.0
+
     Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
     Layout.preferredHeight: Scaling.px(32)
     Layout.maximumWidth: Scaling.px(340)
-    implicitWidth: contentRow.implicitWidth
+    implicitWidth: activeWindow.length > 0 ? contentRow.implicitWidth : 0
 
-    Process {
-        id: activeWindowProc
-        command: ["sh", "-c", "hyprctl activewindow -j | jq -r '.title // empty'"]
+    Timer {
+        interval: 100
         running: true
-        onRunningChanged: if (!running) running = true
-
-        stdout: SplitParser {
-            onRead: data => {
-                if (data && data.trim()) {
-                    windowInfo.activeWindow = data.trim()
-                } else {
-                    windowInfo.activeWindow = ""
-                }
-            }
-        }
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: windowProc.running = true
     }
 
     Process {
-        id: layoutProc
-        command: ["sh", "-c", "hyprctl activewindow -j | jq -r 'if .floating then \"Floating\" else \"Tiled\" end'"]
-        running: true
-        onRunningChanged: if (!running) running = true
-
+        id: windowProc
+        command: [
+            "sh", "-c",
+            "hyprctl activewindow -j | jq -r 'if .address then \"\\(if .floating then \"Floating\" else \"Tiled\" end)|\\(.title // \"\")\" else \"NONE\" end'"
+        ]
         stdout: SplitParser {
             onRead: data => {
-                if (data && data.trim()) {
-                    windowInfo.currentLayout = data.trim()
-                } else {
+                const line = data ? data.trim() : ""
+                if (!line || line === "NONE") {
+                    windowInfo.activeWindow = ""
                     windowInfo.currentLayout = ""
+                } else {
+                    const sep = line.indexOf("|")
+                    windowInfo.currentLayout = line.slice(0, sep)
+                    windowInfo.activeWindow = line.slice(sep + 1)
                 }
             }
         }
@@ -59,7 +54,6 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         spacing: Scaling.px(10)
 
-        // Compact Tiled / Floating mode badge
         Rectangle {
             visible: windowInfo.currentLayout !== ""
             implicitHeight: Scaling.px(22)
@@ -71,22 +65,30 @@ Item {
 
             Text {
                 id: layoutBadgeText
+                anchors.centerIn: parent
 		leftPadding: Scaling.px(2)
 		topPadding: Scaling.px(2)
-                anchors.centerIn: parent
                 text: windowInfo.currentLayout.toUpperCase()
                 color: Visual.tertiary
-                font { family: Visual.fontFamily; pixelSize: Scaling.sp(10); bold: true; letterSpacing: 1.0 }
+                font {
+                    family: Visual.fontFamily
+                    pixelSize: Scaling.sp(10)
+                    bold: true
+                    letterSpacing: 1.0
+                }
             }
         }
 
-        // Smoothly elided window title
         Text {
             Layout.maximumWidth: Scaling.px(250)
             text: windowInfo.activeWindow
             elide: Text.ElideRight
             color: Visual.onSurface
-            font { family: Visual.fontFamily; pixelSize: Scaling.sp(13); weight: Font.Medium }
+            font {
+                family: Visual.fontFamily
+                pixelSize: Scaling.sp(13)
+                weight: Font.Medium
+            }
         }
     }
 }
