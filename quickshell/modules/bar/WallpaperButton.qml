@@ -10,9 +10,9 @@ Rectangle {
     implicitWidth: Scaling.px(40)
     radius: Scaling.px(12)
 
-    color: wallpaperBtnMouse.containsMouse ? Visual.primaryContainer : Visual.surfaceContainer
+    color: (Wallpaper.wheelOpen || wallpaperBtnMouse.containsMouse) ? Visual.primaryContainer : Visual.surfaceContainer
     border.width: 1
-    border.color: wallpaperBtnMouse.containsMouse
+    border.color: (Wallpaper.wheelOpen || wallpaperBtnMouse.containsMouse)
                   ? Qt.alpha(Visual.tertiary, 0.75)
                   : Qt.alpha(Visual.outlineVariant, 0.5)
     scale: wallpaperBtnMouse.pressed ? 0.94 : 1.0
