@@ -21,6 +21,8 @@ Singleton {
     property var rotationSlots: [] // [slot0Path, slot1Path, slot2Path]
     property int activeSlot: -1
 
+    property bool wheelIsOpen: false
+
     Process { id: applyProc }
 
     // Scan ~/Wallpapers and ~/Wallpapers/rotation
@@ -69,6 +71,10 @@ Singleton {
         const slot = Math.min(computeSlot(now.getHours()), rotationSlots.length - 1)
         activeSlot = slot
         apply(rotationSlots[slot], false)
+    }
+
+    function toggleWheel() {
+	wheelIsOpen = !wheelIsOpen
     }
 
     SystemClock {
