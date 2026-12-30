@@ -116,7 +116,7 @@ Singleton {
         currentWallpaper = path
         saveState()
 
-        const cmd = `awww img "$1" --transition-type wipe --transition-angle 25 --transition-duration 1.2 --transition-fps 60; matugen image "$1" -t scheme-fidelity --source-color-index 0`
+        const cmd = `awww img "$1" --transition-type wipe --transition-angle 25 --transition-duration 1.2 --transition-fps 60; matugen image "$1" -t scheme-smart --source-color-index 0`
         applyProc.exec(["sh", "-c", cmd, "sh", path])
 
 	closeWheelTimer.restart()
