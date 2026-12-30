@@ -21,7 +21,7 @@ Singleton {
     property var rotationSlots: [] // [slot0Path, slot1Path, slot2Path]
     property int activeSlot: -1
 
-    property bool wheelIsOpen: false
+    property bool wheelOpen: false
 
     Process { id: applyProc }
 
@@ -79,7 +79,7 @@ Singleton {
     }
 
     function toggleWheel() {
-	wheelIsOpen = !wheelIsOpen
+	wheelOpen = !wheelOpen
     }
 
     SystemClock {
