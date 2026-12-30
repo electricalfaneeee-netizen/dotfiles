@@ -58,6 +58,11 @@ Singleton {
         applyProc.exec(["sh", "-c", cmd])
     }
 
+    function switchSlot(path, slot) {
+	if (!path || path === currentWallpaper) return
+	rotationSlots[slot] = path
+    }
+
     function computeSlot(hour) {
         const offset = (hour - cycleStartHour + 24) % 24
         if (offset < slot1Hours) return 0
