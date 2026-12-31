@@ -44,6 +44,7 @@ PACKAGES=(
     "kitty"
     "neovim"
     "starship"
+    "fastfetch"
     "btop"
     "yazi"
     "ffmpeg"
