@@ -14,12 +14,17 @@ Item {
     readonly property string rotWallPath: Wallpaper.rotationSlots[index] ?? ""
     readonly property bool isSelected: Wallpaper.selectedSlot === index
     readonly property bool isActive: Wallpaper.activeSlot === index
-    readonly property bool highlighted: circadianMouse.containsMouse
+    readonly property bool highlighted: Wallpaper.wheelOpen && circadianMouse.containsMouse
     readonly property string slotLabel: index === 0 ? "DAWN" : (index === 1 ? "NOON" : "DUSK")
 
-    scale: circadianMouse.pressed ? 0.96 : ((highlighted || isSelected) ? 1.04 : 1.0)
-    Behavior on scale {
-        NumberAnimation { duration: 160; easing.type: Easing.OutQuart }
+    property real pillHoverScale: !Wallpaper.wheelOpen
+        ? 1.0
+        : (circadianMouse.pressed ? 0.96 : ((highlighted || isSelected) ? 1.04 : 1.0))
+
+    scale: (0.94 + 0.06 * wheelWindow.animProgress) * pillHoverScale
+
+    Behavior on pillHoverScale {
+        NumberAnimation { duration: 150; easing.type: Easing.OutQuart }
     }
 
     ClippingRectangle {
@@ -28,19 +33,21 @@ Item {
         radius: height / 2
         color: Visual.surfaceContainerHigh
 
-        layer.enabled: !Wallpaper.autoRotate
+        layer.enabled: !Wallpaper.autoRotate || pillSaturation.saturation < -0.01
         layer.effect: MultiEffect {
+            id: pillSaturation
             saturation: !Wallpaper.autoRotate ? -1.0 : 0.0
             Behavior on saturation { NumberAnimation { duration: 200; easing.type: Easing.OutQuart } }
         }
 
         Image {
             anchors.fill: parent
-            source: circadianNode.rotWallPath ? Qt.resolvedUrl(circadianNode.rotWallPath) : ""
+            source: circadianNode.rotWallPath.length > 0 ? Qt.resolvedUrl(circadianNode.rotWallPath) : ""
             fillMode: Image.PreserveAspectCrop
             sourceSize.width: Scaling.px(420)
             sourceSize.height: Scaling.px(180)
             asynchronous: true
+            cache: true
         }
 
         // Soft tonal scrim for crisp label legibility over any wallpaper
