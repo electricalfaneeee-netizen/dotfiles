@@ -289,6 +289,8 @@ PanelWindow {
                 RowLayout {
                     id: overflowRow
                     anchors.centerIn: parent
+		    anchors.horizontalCenterOffset: Scaling.px(1)
+		    anchors.verticalCenterOffset: Scaling.px(1)
                     spacing: Scaling.px(6)
 
                     // Tiny 2-dot depth indicator instead of stacked full thumbnails
