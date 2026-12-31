@@ -12,30 +12,54 @@ Item {
 
     readonly property string wallPath: Wallpaper.allWallpapers[index] ?? ""
     readonly property bool isCurrent: wallPath.length > 0 && Wallpaper.currentWallpaper === wallPath
+    readonly property bool isKeyboardFocused: Wallpaper.wheelOpen && wallpaperWheel.focusedIndex === index
     readonly property bool assigningSlot: Wallpaper.selectedSlot !== -1
-    readonly property bool highlighted: Wallpaper.wheelOpen && orbitMouse.containsMouse
-    readonly property int countSafe: Math.max(1, wheelRepeater.count)
+    readonly property bool highlighted: Wallpaper.wheelOpen && (orbitMouse.containsMouse || isKeyboardFocused)
 
-    // Subtle angular sweep as the wheel blooms open
-    readonly property real baseAngle: (index / countSafe) * 2 * Math.PI - Math.PI / 2
-    readonly property real angle: baseAngle - ((1.0 - wheelWindow.animProgress) * 2.00)
+    readonly property int totalCount: Math.max(1, wheelRepeater.count)
+    readonly property int slots: Math.min(totalCount, wallpaperWheel.maxVisibleSlots)
+    readonly property bool isOverflowing: totalCount > wallpaperWheel.maxVisibleSlots
+
+    // Continuous circular position around the ring; items smoothly taper out near the bottom gap
+    readonly property real circularPos: (((index - wallpaperWheel.scrollIndex) % totalCount) + totalCount) % totalCount
+    // Split the hidden wrap-around zone evenly between the right tail and left head
+    readonly property real hiddenSpan: totalCount - slots
+    readonly property real normalizedSlot: isOverflowing
+	? (circularPos <= (slots + hiddenSpan * 0.5) ? circularPos : (circularPos - totalCount))
+	: index
+
+    // Leave a clean ~58° breathing gap at the bottom (Math.PI / 2) when overflowing
+    readonly property real gapAngle: isOverflowing ? (Math.PI * 0.32) : 0.0
+    readonly property real usableSpan: (2 * Math.PI) - gapAngle
+    readonly property real startAngle: (Math.PI / 2) + (gapAngle / 2)
+
+    readonly property real slotFraction: slots > 1 ? (normalizedSlot / slots) : 0.0
+    readonly property real baseAngle: startAngle + (slotFraction * usableSpan)
+    readonly property real angle: baseAngle - ((1.0 - wheelWindow.animProgress) * 1.1)
+
+    // Smoothly fade/shrink items that scroll past the visible arc instead of hard-stacking thumbnails
+    readonly property real outOfArcAmount: !isOverflowing
+        ? 0.0
+        : (normalizedSlot < 0 ? Math.min(1.0, -normalizedSlot) : Math.max(0.0, normalizedSlot - slots))
+
+    readonly property real arcVisibility: Math.max(0.0, 1.0 - (outOfArcAmount * 1.6))
 
     x: wallpaperWheel.centerX + wallpaperWheel.orbitRadius * Math.cos(angle) - (width / 2)
     y: wallpaperWheel.centerY + wallpaperWheel.orbitRadius * Math.sin(angle) - (height / 2)
-    z: (highlighted || isCurrent) ? 2 : 1
+    z: highlighted ? 30 : (isCurrent ? 20 : 12)
 
     property real hoverScale: !Wallpaper.wheelOpen
         ? 1.0
         : (orbitMouse.pressed ? 0.94 : (highlighted ? 1.08 : (isCurrent ? 1.04 : 1.0)))
 
-    scale: (0.85 + 0.15 * wheelWindow.animProgress) * hoverScale
-    opacity: wheelWindow.animProgress
+    scale: (0.86 + 0.14 * wheelWindow.animProgress) * (0.75 + 0.25 * arcVisibility) * hoverScale
+    opacity: wheelWindow.animProgress * arcVisibility
+    visible: opacity > 0.02
 
     Behavior on hoverScale {
         NumberAnimation { duration: 150; easing.type: Easing.OutQuart }
     }
 
-    // Matte backing ring separating the thumbnail from the orbital track
     Rectangle {
         anchors.centerIn: parent
         width: parent.width + Scaling.px(8)
@@ -54,7 +78,6 @@ Item {
         Behavior on border.color { ColorAnimation { duration: 150 } }
     }
 
-    // Circular Wallpaper Thumbnail
     ClippingRectangle {
         anchors.fill: parent
         radius: height / 2
@@ -74,10 +97,13 @@ Item {
     MouseArea {
         id: orbitMouse
         anchors.fill: parent
-        enabled: Wallpaper.wheelOpen && nodeContainer.wallPath.length > 0
+        enabled: Wallpaper.wheelOpen && nodeContainer.wallPath.length > 0 && nodeContainer.arcVisibility > 0.5
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: Wallpaper.handleWheelClick(nodeContainer.wallPath)
+        onClicked: {
+            wallpaperWheel.focusedIndex = index
+            Wallpaper.handleWheelClick(nodeContainer.wallPath)
+        }
     }
 }
 

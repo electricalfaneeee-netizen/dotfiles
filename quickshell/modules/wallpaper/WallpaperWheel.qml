@@ -28,7 +28,6 @@ PanelWindow {
     Item { id: emptyMask; width: 0; height: 0 }
     mask: Region { item: Wallpaper.wheelOpen ? scrim : emptyMask }
 
-    // Smooth radial bloom on open, compact settle on close
     readonly property real openProgress: Wallpaper.wheelOpen ? 1.0 : 0.0
     property real animProgress: 0.0
 
@@ -54,6 +53,8 @@ PanelWindow {
         target: Wallpaper
         function onWheelOpenChanged() {
             if (Wallpaper.wheelOpen) {
+                const currentIdx = Wallpaper.allWallpapers.indexOf(Wallpaper.currentWallpaper)
+                wallpaperWheel.focusedIndex = currentIdx >= 0 ? currentIdx : 0
                 closeAnim.stop()
                 openAnim.restart()
                 scrim.forceActiveFocus()
@@ -74,6 +75,16 @@ PanelWindow {
         opacity: wheelWindow.animProgress
         visible: opacity > 0.001
 
+        function stepSelection(delta) {
+            const count = Wallpaper.allWallpapers.length
+            if (count <= 0) return
+            const next = (wallpaperWheel.focusedIndex + delta + count) % count
+            wallpaperWheel.focusedIndex = next
+            if (count > wallpaperWheel.maxVisibleSlots) {
+                wallpaperWheel.targetScrollIndex += delta
+            }
+        }
+
         Keys.onEscapePressed: (event) => {
             if (!Wallpaper.wheelOpen) return
             event.accepted = true
@@ -84,9 +95,91 @@ PanelWindow {
             }
         }
 
+        Keys.onLeftPressed: (event) => {
+            if (!Wallpaper.wheelOpen) return
+            event.accepted = true
+            stepSelection(-1)
+        }
+
+        Keys.onRightPressed: (event) => {
+            if (!Wallpaper.wheelOpen) return
+            event.accepted = true
+            stepSelection(1)
+        }
+
+        Keys.onUpPressed: (event) => {
+            if (!Wallpaper.wheelOpen) return
+            event.accepted = true
+            stepSelection(-1)
+        }
+
+        Keys.onDownPressed: (event) => {
+            if (!Wallpaper.wheelOpen) return
+            event.accepted = true
+            stepSelection(1)
+        }
+
+        Keys.onPressed: (event) => {
+            if (!Wallpaper.wheelOpen) return
+            if (event.key === Qt.Key_H || event.key === Qt.Key_K) {
+                event.accepted = true
+                stepSelection(-1)
+            } else if (event.key === Qt.Key_L || event.key === Qt.Key_J) {
+                event.accepted = true
+                stepSelection(1)
+            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+                event.accepted = true
+                const path = Wallpaper.allWallpapers[wallpaperWheel.focusedIndex]
+                if (path) Wallpaper.handleWheelClick(path)
+            } else if (event.key === Qt.Key_1) {
+                event.accepted = true
+                Wallpaper.selectSlot(0)
+            } else if (event.key === Qt.Key_2) {
+                event.accepted = true
+                Wallpaper.selectSlot(1)
+            } else if (event.key === Qt.Key_3) {
+                event.accepted = true
+                Wallpaper.selectSlot(2)
+            }
+        }
+
+        function handleWheelDelta(wheel) {
+            if (wheelRepeater.count <= wallpaperWheel.maxVisibleSlots) return
+
+            let delta = 0
+            if (wheel.angleDelta.y !== 0 || wheel.angleDelta.x !== 0) {
+                delta = Math.abs(wheel.angleDelta.y) >= Math.abs(wheel.angleDelta.x)
+                        ? wheel.angleDelta.y
+                        : wheel.angleDelta.x
+            } else if (wheel.pixelDelta.y !== 0 || wheel.pixelDelta.x !== 0) {
+                delta = Math.abs(wheel.pixelDelta.y) >= Math.abs(wheel.pixelDelta.x)
+                        ? wheel.pixelDelta.y * 2
+                        : wheel.pixelDelta.x * 2
+            }
+
+            if (delta === 0) return
+
+            if ((delta > 0 && wallpaperWheel.scrollAccumulator < 0) ||
+                (delta < 0 && wallpaperWheel.scrollAccumulator > 0)) {
+                wallpaperWheel.scrollAccumulator = 0
+            }
+
+            wallpaperWheel.scrollAccumulator += delta
+
+            const threshold = 120
+            while (Math.abs(wallpaperWheel.scrollAccumulator) >= threshold) {
+                const step = wallpaperWheel.scrollAccumulator > 0 ? -1 : 1
+                wallpaperWheel.targetScrollIndex += step
+                wallpaperWheel.scrollAccumulator += (wallpaperWheel.scrollAccumulator > 0 ? -threshold : threshold)
+            }
+
+            wheel.accepted = true
+        }
+
         MouseArea {
             anchors.fill: parent
             enabled: Wallpaper.wheelOpen
+            onWheel: (wheel) => scrim.handleWheelDelta(wheel)
             onClicked: {
                 Wallpaper.selectedSlot = -1
                 Wallpaper.toggleWheel()
@@ -105,9 +198,7 @@ PanelWindow {
                           ? Qt.alpha(Visual.tertiary, 0.50)
                           : Qt.alpha(Visual.outlineVariant, 0.45)
             anchors.centerIn: parent
-
-	    anchors.verticalCenterOffset: 50 * (1 - wheelWindow.animProgress)
-
+            anchors.verticalCenterOffset: Scaling.px(36) * (1 - wheelWindow.animProgress)
             scale: 0.92 + (0.08 * wheelWindow.animProgress)
 
             Behavior on border.color { ColorAnimation { duration: 160 } }
@@ -115,15 +206,39 @@ PanelWindow {
             readonly property real centerX: width / 2
             readonly property real centerY: height / 2
             readonly property real baseOrbitRadius: (width / 2) - Scaling.px(28)
-            readonly property real orbitRadius: baseOrbitRadius * (0.60 + 0.40 * wheelWindow.animProgress)
+            readonly property real orbitRadius: baseOrbitRadius * (0.65 + 0.35 * wheelWindow.animProgress)
 
-            // Block clicks inside the wheel from closing the scrim
+            readonly property int maxVisibleSlots: 10
+            property int focusedIndex: 0
+            property real targetScrollIndex: 0
+            property real scrollIndex: 0
+            property real scrollAccumulator: 0
+
+            Behavior on scrollIndex {
+                NumberAnimation { duration: 240; easing.type: Easing.OutQuart }
+            }
+
+            onTargetScrollIndexChanged: scrollIndex = targetScrollIndex
+
+            Connections {
+                target: Wallpaper
+                function onWheelOpenChanged() {
+                    if (!Wallpaper.wheelOpen) {
+                        wallpaperWheel.targetScrollIndex = 0
+                        wallpaperWheel.scrollIndex = 0
+                        wallpaperWheel.scrollAccumulator = 0
+                    }
+                }
+            }
+
             MouseArea {
                 anchors.fill: parent
                 enabled: Wallpaper.wheelOpen
+                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                onWheel: (wheel) => scrim.handleWheelDelta(wheel)
             }
 
-            // Subtle orbital track following the radial bloom
+            // Subtle orbital track
             Rectangle {
                 anchors.centerIn: parent
                 width: wallpaperWheel.orbitRadius * 2
@@ -152,8 +267,49 @@ PanelWindow {
             Repeater {
                 id: wheelRepeater
                 model: Wallpaper.allWallpapers.length
-
                 delegate: WheelItemDelegate {}
+            }
+
+            // Clean collapsed overflow pill anchored at the bottom gap (replaces cluttered thumbnail pile)
+            Rectangle {
+                readonly property int overflowCount: Math.max(0, wheelRepeater.count - wallpaperWheel.maxVisibleSlots)
+                visible: overflowCount > 0 && wheelWindow.animProgress > 0.15
+                opacity: wheelWindow.animProgress
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: Scaling.px(14)
+                z: 45
+                implicitHeight: Scaling.px(26)
+                implicitWidth: overflowRow.implicitWidth + Scaling.px(16)
+                radius: height / 2
+                color: Visual.surfaceContainer
+                border.width: 1
+                border.color: Qt.alpha(Visual.outlineVariant, 0.65)
+
+                RowLayout {
+                    id: overflowRow
+                    anchors.centerIn: parent
+                    spacing: Scaling.px(6)
+
+                    // Tiny 2-dot depth indicator instead of stacked full thumbnails
+                    Rectangle {
+                        width: Scaling.px(5)
+                        height: Scaling.px(5)
+                        radius: width / 2
+                        color: Visual.tertiary
+                    }
+
+                    Text {
+                        text: "+" + parent.parent.overflowCount + " MORE"
+                        color: Visual.onSurfaceVariant
+                        font {
+                            family: Visual.fontFamily
+                            pixelSize: Scaling.sp(10)
+                            bold: true
+                            letterSpacing: 1.4
+                        }
+                    }
+                }
             }
 
             ColumnLayout {

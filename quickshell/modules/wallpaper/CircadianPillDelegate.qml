@@ -50,7 +50,6 @@ Item {
             cache: true
         }
 
-        // Soft tonal scrim for crisp label legibility over any wallpaper
         Rectangle {
             anchors.fill: parent
             color: circadianNode.isSelected
