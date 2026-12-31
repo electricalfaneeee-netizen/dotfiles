@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [[ $EUID -eq 0 ]]; then
+    echo "Error: Do not run this script as root or with sudo. Run as your normal user."
+    exit 1
+fi
+
 DOTFILES_DIR="$HOME/.dotfiles"
 
 PACKAGES=(
@@ -8,6 +13,8 @@ PACKAGES=(
     "hyprland"
     "uwsm"
     "xdg-desktop-portal-hyprland"
+    "xdg-user-dirs"
+    "polkit"
     "hyprpolkitagent"
     "qt5-wayland"
     "qt6-wayland"
@@ -22,8 +29,9 @@ PACKAGES=(
     "mako"
     "copyq"
 
-    # Hardware & System Utilities (Sliders, Toggles, OSD)
+    # Hardware & System Utilities
     "pipewire"
+    "pipewire-pulse"
     "wireplumber"
     "brightnessctl"
     "networkmanager"
@@ -46,6 +54,7 @@ PACKAGES=(
     "libnewt"
 
     # Fonts
+    "fontconfig"
     "noto-fonts"
     "noto-fonts-emoji"
     "inter-font"
@@ -59,36 +68,57 @@ install_packages() {
 }
 
 link_configs() {
-    echo ":: Linking dotfiles into ~/.config..."
+    echo ":: Creating user directories and linking dotfiles..."
+    xdg-user-dirs-update
     mkdir -p "$HOME/.config"
 
-    ln -sfn "$DOTFILES_DIR/wallpapers" "$HOME/.config/wallpapers"
-    ln -sfn "$DOTFILES_DIR/nvim" "$HOME/.config/nvim"
-    ln -sfn "$DOTFILES_DIR/hypr" "$HOME/.config/hypr"
-    ln -sfn "$DOTFILES_DIR/quickshell" "$HOME/.config/quickshell"
-    ln -sfn "$DOTFILES_DIR/mako" "$HOME/.config/mako"
-    ln -sfn "$DOTFILES_DIR/kitty" "$HOME/.config/kitty"
-    ln -sfn "$DOTFILES_DIR/rofi" "$HOME/.config/rofi"
-    ln -sfn "$DOTFILES_DIR/matugen" "$HOME/.config/matugen"
-    ln -sfn "$DOTFILES_DIR/starship.toml" "$HOME/.config/starship.toml"
-    ln -sfn "$DOTFILES_DIR/.bashrc" "$HOME/.bashrc"
+    local links=(
+        "wallpapers"
+        "nvim"
+        "hypr"
+        "quickshell"
+        "mako"
+        "kitty"
+        "rofi"
+        "matugen"
+        "starship.toml"
+    )
+
+    for item in "${links[@]}"; do
+        if [[ -e "$DOTFILES_DIR/$item" ]]; then
+            ln -sfn "$DOTFILES_DIR/$item" "$HOME/.config/$item"
+        fi
+    done
+
+    if [[ -f "$DOTFILES_DIR/.bashrc" ]]; then
+        ln -sfn "$DOTFILES_DIR/.bashrc" "$HOME/.bashrc"
+    fi
 }
 
 setup_greetd() {
-    local src="$DOTFILES_DIR/greetd/config.toml"
-    local dest="/etc/greetd/config.toml"
+    local src_dir="$DOTFILES_DIR/greetd"
+    local dest_dir="/etc/greetd"
 
-    if [[ -f "$src" ]]; then
-        echo ":: Linking greetd config to /etc/greetd/config.toml..."
-        # Ensure root/greeter can traverse into ~/.dotfiles/greetd
-        chmod 755 "$HOME" "$DOTFILES_DIR" "$DOTFILES_DIR/greetd"
-        chmod 644 "$src"
+    if [[ ! -d "$src_dir" || ! -f "$src_dir/config.toml" ]]; then
+        echo ":: Warning: $src_dir/config.toml not found, skipping greetd setup."
+        return 0
+    fi
 
-        sudo mkdir -p /etc/greetd
-        if [[ -f "$dest" && ! -L "$dest" ]]; then
-            sudo mv "$dest" "${dest}.bak"
-        fi
-        sudo ln -sfn "$src" "$dest"
+    echo ":: Linking /etc/greetd to $src_dir..."
+    # Ensure root and greeter can traverse into ~/.dotfiles/greetd
+    chmod 755 "$HOME" "$DOTFILES_DIR" "$src_dir"
+    chmod 644 "$src_dir/config.toml"
+
+    # Remove existing real directory or old symlink so ln -sfn never nests
+    if [[ -e "$dest_dir" || -L "$dest_dir" ]]; then
+        sudo rm -rf "$dest_dir"
+    fi
+
+    sudo ln -sfn "$src_dir" "$dest_dir"
+
+    if [[ ! -r "$dest_dir/config.toml" ]]; then
+        echo "Error: /etc/greetd/config.toml is unreadable after linking." >&2
+        exit 1
     fi
 
     echo ":: Enabling greetd service..."
@@ -98,6 +128,8 @@ setup_greetd() {
 init_theme() {
     echo ":: Enabling core services..."
     sudo systemctl enable --now NetworkManager bluetooth 2>/dev/null || true
+
+    sudo usermod -aG video "$USER" || true
 
     echo ":: Starting awww daemon"
     awww-daemon &
@@ -115,7 +147,7 @@ init_theme() {
 install_packages
 link_configs
 setup_greetd
-init_theme
+init_system
 
 echo ":: Done! Reboot recommended."
 
