@@ -74,6 +74,27 @@ link_configs() {
     ln -sfn "$DOTFILES_DIR/.bashrc" "$HOME/.bashrc"
 }
 
+setup_greetd() {
+    local src="$DOTFILES_DIR/greetd/config.toml"
+    local dest="/etc/greetd/config.toml"
+
+    if [[ -f "$src" ]]; then
+        echo ":: Linking greetd config to /etc/greetd/config.toml..."
+        # Ensure root/greeter can traverse into ~/.dotfiles/greetd
+        chmod 755 "$HOME" "$DOTFILES_DIR" "$DOTFILES_DIR/greetd"
+        chmod 644 "$src"
+
+        sudo mkdir -p /etc/greetd
+        if [[ -f "$dest" && ! -L "$dest" ]]; then
+            sudo mv "$dest" "${dest}.bak"
+        fi
+        sudo ln -sfn "$src" "$dest"
+    fi
+
+    echo ":: Enabling greetd service..."
+    sudo systemctl enable greetd.service
+}
+
 init_theme() {
     echo ":: Enabling core services..."
     sudo systemctl enable --now NetworkManager bluetooth 2>/dev/null || true
@@ -87,12 +108,14 @@ init_theme() {
     if [ -n "${FIRST_WALL:-}" ] && command -v matugen &>/dev/null; then
         echo ":: Generating initial Material You palette from $FIRST_WALL..."
         matugen image "$FIRST_WALL" -t scheme-smart --source-color-index 0
-	awww img "$FIRST_WALL" --transition-type wipe --transition-angle 30 --transition-duration 1.2 --transition-fps 60    fi
+	awww img "$FIRST_WALL" --transition-type wipe --transition-angle 30 --transition-duration 1.2 --transition-fps 60
+    fi
 }
 
 install_packages
 link_configs
+setup_greetd
 init_theme
 
-echo ":: Done! Reboot or start Hyprland via UWSM."
+echo ":: Done! Reboot recommended."
 
