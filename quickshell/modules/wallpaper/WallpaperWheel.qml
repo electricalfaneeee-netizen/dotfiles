@@ -106,6 +106,8 @@ PanelWindow {
                           : Qt.alpha(Visual.outlineVariant, 0.45)
             anchors.centerIn: parent
 
+	    anchors.verticalCenterOffset: 50 * (1 - wheelWindow.animProgress)
+
             scale: 0.92 + (0.08 * wheelWindow.animProgress)
 
             Behavior on border.color { ColorAnimation { duration: 160 } }
