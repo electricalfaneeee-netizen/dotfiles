@@ -44,17 +44,20 @@
 
 1. **Clone this repository into `~/.dotfiles`:**
    ```bash
-   git clone https://github.com/electricalfaneeee-netizen/dotfiles/ ~/.dotfiles
+   git clone [https://github.com/electricalfaneeee-netizen/dotfiles/](https://github.com/electricalfaneeee-netizen/dotfiles/) ~/.dotfiles
    cd ~/.dotfiles
    ```
 
-2. **Run the automated setup script** (installs Arch packages, symlinks configs, and generates initial `matugen` colors):
+2. **Update `greetd` for your username:**
+   Edit `~/.dotfiles/greetd/config.toml` and change `vessel` to your Linux username before running the setup script.
+
+3. **Run the automated setup script** (installs Arch packages, symlinks configs, and generates initial `matugen` colors):
    ```bash
    chmod +x install.sh
    ./install.sh
    ```
 
-3. *(Optional)* **Environment & Multi-Monitor / 4K Scaling:**
+4. *(Optional)* **Environment & Multi-Monitor / 4K Scaling:**
    * When using `uwsm`, define session-wide environment variables in `~/.config/uwsm/env` and Hyprland-specific variables (`HYPR*`, `AQ_*`) in `~/.config/uwsm/env-hyprland` instead of inside your Hyprland config.
    * For multi-monitor or 4K setups, create an untracked `~/.config/hypr/local.conf` for monitor rules and scaling:
      ```lua
@@ -68,6 +71,7 @@
 
 ```text
 ~/.dotfiles/
+├── greetd/        # greetd login manager config
 ├── hypr/          # Modular Lua Hyprland config & hyprlock.conf
 ├── quickshell/    # Modular QML shell (theme/, services/, modules/)
 ├── matugen/       # Material You templates & config.toml
