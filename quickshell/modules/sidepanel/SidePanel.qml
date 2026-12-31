@@ -14,6 +14,8 @@ PanelWindow {
     readonly property real barHeight: Scaling.px(64)
     readonly property real panelWidth: Scaling.px(440)
     readonly property real cornerRadius: Scaling.px(22)
+    readonly property int radiusDuration: 140
+    readonly property int panelCloseDuration: 240
 
     implicitHeight: Math.max(1, screen.height - barHeight)
     implicitWidth: panelWidth + cornerRadius
@@ -106,71 +108,76 @@ PanelWindow {
         ]
 
         transitions: [
+            // Open: Wait for Bar's rightRadius to finish flattening (140ms), THEN unroll SidePanel
             Transition {
                 from: "closed"; to: "open"
-                ParallelAnimation {
-                    NumberAnimation {
-                        target: panelContainer
-                        property: "height"
-                        duration: 420
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: [0.05, 0.7, 0.1, 1.0, 1.0, 1.0]
-                    }
-                    NumberAnimation {
-                        target: panelContainer
-                        property: "opacity"
-                        duration: 180
-                        easing.type: Easing.OutCubic
-                    }
-
-                    SequentialAnimation {
-                        PauseAnimation { duration: 60 }
-                        ParallelAnimation {
-                            NumberAnimation { target: profileCard; property: "opacity"; duration: 280; easing.type: Easing.OutCubic }
-                            NumberAnimation { target: profileCard; property: "transformY"; duration: 380; easing.type: Easing.OutQuint }
-                            NumberAnimation { target: profileCard; property: "scale"; duration: 380; easing.type: Easing.OutQuint }
+                SequentialAnimation {
+                    PauseAnimation { duration: sidePanelWindow.radiusDuration }
+                    ParallelAnimation {
+                        NumberAnimation {
+                            target: panelContainer
+                            property: "height"
+                            duration: 360
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: [0.05, 0.7, 0.1, 1.0, 1.0, 1.0]
                         }
-                    }
-
-                    SequentialAnimation {
-                        PauseAnimation { duration: 110 }
-                        ParallelAnimation {
-                            NumberAnimation { target: sliders; property: "opacity"; duration: 280; easing.type: Easing.OutCubic }
-                            NumberAnimation { target: sliders; property: "transformY"; duration: 380; easing.type: Easing.OutQuint }
-                            NumberAnimation { target: sliders; property: "scale"; duration: 380; easing.type: Easing.OutQuint }
+                        NumberAnimation {
+                            target: panelContainer
+                            property: "opacity"
+                            duration: 140
+                            easing.type: Easing.OutCubic
                         }
-                    }
 
-                    SequentialAnimation {
-                        PauseAnimation { duration: 150 }
-                        ParallelAnimation {
-                            NumberAnimation { target: powerRow; property: "opacity"; duration: 280; easing.type: Easing.OutCubic }
-                            NumberAnimation { target: powerRow; property: "transformY"; duration: 380; easing.type: Easing.OutQuint }
-                            NumberAnimation { target: powerRow; property: "scale"; duration: 380; easing.type: Easing.OutQuint }
+                        SequentialAnimation {
+                            PauseAnimation { duration: 50 }
+                            ParallelAnimation {
+                                NumberAnimation { target: profileCard; property: "opacity"; duration: 260; easing.type: Easing.OutCubic }
+                                NumberAnimation { target: profileCard; property: "transformY"; duration: 340; easing.type: Easing.OutQuint }
+                                NumberAnimation { target: profileCard; property: "scale"; duration: 340; easing.type: Easing.OutQuint }
+                            }
+                        }
+
+                        SequentialAnimation {
+                            PauseAnimation { duration: 95 }
+                            ParallelAnimation {
+                                NumberAnimation { target: sliders; property: "opacity"; duration: 260; easing.type: Easing.OutCubic }
+                                NumberAnimation { target: sliders; property: "transformY"; duration: 340; easing.type: Easing.OutQuint }
+                                NumberAnimation { target: sliders; property: "scale"; duration: 340; easing.type: Easing.OutQuint }
+                            }
+                        }
+
+                        SequentialAnimation {
+                            PauseAnimation { duration: 135 }
+                            ParallelAnimation {
+                                NumberAnimation { target: powerRow; property: "opacity"; duration: 260; easing.type: Easing.OutCubic }
+                                NumberAnimation { target: powerRow; property: "transformY"; duration: 340; easing.type: Easing.OutQuint }
+                                NumberAnimation { target: powerRow; property: "scale"; duration: 340; easing.type: Easing.OutQuint }
+                            }
                         }
                     }
                 }
             },
+
             Transition {
                 from: "open"; to: "closed"
                 ParallelAnimation {
                     NumberAnimation {
                         target: panelContainer
                         property: "height"
-                        duration: 280
+                        duration: sidePanelWindow.panelCloseDuration
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: [0.3, 0.0, 0.8, 0.15, 1.0, 1.0]
                     }
                     NumberAnimation {
                         targets: [profileCard, sliders, powerRow]
                         property: "opacity"
-                        duration: 140
+                        duration: 120
                         easing.type: Easing.InQuad
                     }
                     NumberAnimation {
                         target: panelContainer
                         property: "opacity"
-                        duration: 260
+                        duration: sidePanelWindow.panelCloseDuration
                         easing.type: Easing.InCubic
                     }
                 }

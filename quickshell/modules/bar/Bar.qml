@@ -17,39 +17,19 @@ PanelWindow {
 
     readonly property real cornerRadius: Scaling.px(22)
     readonly property real sidePanelWidth: Scaling.px(440)
-
-    property real rightRadius: PanelState.isOpen ? 0 : cornerRadius
-    property real junctionCut: PanelState.isOpen ? (sidePanelWidth + cornerRadius) : 0
-
-    Behavior on rightRadius {
-        NumberAnimation {
-            duration: PanelState.isOpen ? 320 : 280
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: PanelState.isOpen
-                ? [0.05, 0.7, 0.1, 1.0, 1.0, 1.0]
-                : [0.3, 0.0, 0.8, 0.15, 1.0, 1.0]
-        }
-    }
-
-    Behavior on junctionCut {
-        NumberAnimation {
-            duration: PanelState.isOpen ? 320 : 280
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: PanelState.isOpen
-                ? [0.05, 0.7, 0.1, 1.0, 1.0, 1.0]
-                : [0.3, 0.0, 0.8, 0.15, 1.0, 1.0]
-        }
-    }
+    readonly property int radiusDuration: 140
+    readonly property int panelCloseDuration: 240
 
     Canvas {
         id: barCanvas
         anchors.fill: parent
+        renderTarget: Canvas.FramebufferObject
 
         property color fillColor: Qt.alpha(Visual.surfaceContainerLow, 0.90)
         property color strokeColor: Qt.alpha(Visual.outlineVariant, 0.55)
         property real rL: bar.cornerRadius
-        property real rR: bar.rightRadius
-        property real cut: bar.junctionCut
+        property real rR: bar.cornerRadius
+        property real cut: 0
 
         onWidthChanged: requestPaint()
         onHeightChanged: requestPaint()
@@ -59,9 +39,64 @@ PanelWindow {
         onFillColorChanged: requestPaint()
         onStrokeColorChanged: requestPaint()
 
+        states: [
+            State {
+                name: "closed"
+                when: !PanelState.isOpen
+                PropertyChanges { target: barCanvas; rR: bar.cornerRadius; cut: 0 }
+            },
+            State {
+                name: "open"
+                when: PanelState.isOpen
+                PropertyChanges { target: barCanvas; rR: 0; cut: bar.sidePanelWidth + bar.cornerRadius }
+            }
+        ]
+
+        transitions: [
+            // Open: Bar flattens its right corner FIRST (140ms) before SidePanel unrolls
+            Transition {
+                from: "closed"; to: "open"
+                ParallelAnimation {
+                    NumberAnimation {
+                        target: barCanvas
+                        property: "rR"
+                        duration: bar.radiusDuration
+                        easing.type: Easing.OutCubic
+                    }
+                    NumberAnimation {
+                        target: barCanvas
+                        property: "cut"
+                        duration: bar.radiusDuration
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            },
+            // Close: Wait for SidePanel to finish retracting (240ms), THEN restore Bar's rounded corner
+            Transition {
+                from: "open"; to: "closed"
+                SequentialAnimation {
+                    PauseAnimation { duration: bar.panelCloseDuration }
+                    ParallelAnimation {
+                        NumberAnimation {
+                            target: barCanvas
+                            property: "rR"
+                            duration: bar.radiusDuration
+                            easing.type: Easing.OutCubic
+                        }
+                        NumberAnimation {
+                            target: barCanvas
+                            property: "cut"
+                            duration: bar.radiusDuration
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                }
+            }
+        ]
+
         onPaint: {
             var ctx = getContext("2d");
-            ctx.reset();
+            ctx.clearRect(0, 0, width, height);
 
             var w = width;
             var h = height;
