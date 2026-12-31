@@ -42,33 +42,19 @@
 
 ## 🚀 Installation
 
-1. **Install `uwsm` (if not handled by your base Arch setup):**
-   ```bash
-   sudo pacman -S uwsm libnewt
-   ```
-
-2. **Clone this repository into `~/.dotfiles`:**
+1. **Clone this repository into `~/.dotfiles`:**
    ```bash
    git clone https://github.com/electricalfaneeee-netizen/dotfiles/ ~/.dotfiles
    cd ~/.dotfiles
    ```
 
-3. **Run the automated setup script** (installs Arch packages, symlinks configs, and generates initial `matugen` colors):
+2. **Run the automated setup script** (installs Arch packages, symlinks configs, and generates initial `matugen` colors):
    ```bash
    chmod +x install.sh
    ./install.sh
    ```
 
-4. **Launch Hyprland via `uwsm`:**
-   * **Display Manager (SDDM, GDM, greetd, etc.):** Select **`Hyprland (uwsm-managed)`** from your session menu.
-   * **TTY Auto-Start:** Add the following to your shell profile (`~/.bash_profile` or `~/.zprofile`) to launch automatically on login:
-     ```bash
-     if uwsm check may-start; then
-         exec uwsm start hyprland.desktop
-     fi
-     ```
-
-5. *(Optional)* **Environment & Multi-Monitor / 4K Scaling:**
+3. *(Optional)* **Environment & Multi-Monitor / 4K Scaling:**
    * When using `uwsm`, define session-wide environment variables in `~/.config/uwsm/env` and Hyprland-specific variables (`HYPR*`, `AQ_*`) in `~/.config/uwsm/env-hyprland` instead of inside your Hyprland config.
    * For multi-monitor or 4K setups, create an untracked `~/.config/hypr/local.conf` for monitor rules and scaling:
      ```lua
