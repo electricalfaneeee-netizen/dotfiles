@@ -18,7 +18,7 @@ Item {
 
     // Subtle angular sweep as the wheel blooms open
     readonly property real baseAngle: (index / countSafe) * 2 * Math.PI - Math.PI / 2
-    readonly property real angle: baseAngle - ((1.0 - wheelWindow.animProgress) * 0.14)
+    readonly property real angle: baseAngle - ((1.0 - wheelWindow.animProgress) * 2.00)
 
     x: wallpaperWheel.centerX + wallpaperWheel.orbitRadius * Math.cos(angle) - (width / 2)
     y: wallpaperWheel.centerY + wallpaperWheel.orbitRadius * Math.sin(angle) - (height / 2)
