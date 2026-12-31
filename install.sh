@@ -125,7 +125,7 @@ setup_greetd() {
     sudo systemctl enable greetd.service
 }
 
-init_theme() {
+init_system() {
     echo ":: Enabling core services..."
     sudo systemctl enable --now NetworkManager bluetooth 2>/dev/null || true
 
