@@ -58,6 +58,7 @@ PanelWindow {
             anchors.margins: Scaling.px(24)
             spacing: Scaling.px(16)
 
+	    ProfileCard {}
             Sliders {}
             Item { Layout.fillHeight: true }
             PowerRow {}

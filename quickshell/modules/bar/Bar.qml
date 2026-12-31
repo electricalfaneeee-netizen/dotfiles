@@ -41,7 +41,7 @@ PanelWindow {
 
             // Subtle vertical hairline separator
             Rectangle {
-                visible: WindowInfo.activeWindow !== ""
+                visible: windowInfo.activeWindow !== ""
                 Layout.preferredWidth: 1
                 Layout.preferredHeight: Scaling.px(20)
                 Layout.leftMargin: Scaling.px(4)
