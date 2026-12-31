@@ -11,8 +11,12 @@ PanelWindow {
     exclusionMode: ExclusionMode.Ignore
     visible: true
 
-    implicitHeight: screen.height - Scaling.px(63)
-    implicitWidth: Scaling.px(440)
+    readonly property real barHeight: Scaling.px(64)
+    readonly property real panelWidth: Scaling.px(440)
+    readonly property real cornerRadius: Scaling.px(22)
+
+    implicitHeight: Math.max(1, screen.height - barHeight)
+    implicitWidth: panelWidth + cornerRadius
     color: "transparent"
 
     anchors {
@@ -20,33 +24,73 @@ PanelWindow {
         right: true
     }
 
-    mask: Region { item: panelContent }
+    mask: Region { item: panelContainer }
 
-    Rectangle {
-        id: panelContent
-        width: parent.width
+    Item {
+        id: panelContainer
         anchors.top: parent.top
-        bottomLeftRadius: Scaling.px(22)
-        color: Qt.alpha(Visual.surfaceContainerLow, 0.90)
-        border.width: 1
-        border.color: Qt.alpha(Visual.outlineVariant, 0.55)
+        anchors.right: parent.right
+        width: sidePanelWindow.implicitWidth
+        height: 0
+        opacity: 0.0
         clip: true
 
-        // Top seam mask so Bar & SidePanel fuse into one continuous surface
-        Rectangle {
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            height: 1
-            color: Qt.alpha(Visual.surfaceContainerLow, 0.90)
-            z: 2
+        Canvas {
+            id: panelCanvas
+            anchors.fill: parent
+            renderTarget: Canvas.FramebufferObject
+
+            property color fillColor: Qt.alpha(Visual.surfaceContainerLow, 0.90)
+            property color strokeColor: Qt.alpha(Visual.outlineVariant, 0.55)
+            property real rBase: sidePanelWindow.cornerRadius
+
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
+            onRBaseChanged: requestPaint()
+            onFillColorChanged: requestPaint()
+            onStrokeColorChanged: requestPaint()
+
+            onPaint: {
+                var ctx = getContext("2d");
+                ctx.clearRect(0, 0, width, height);
+
+                var w = width;
+                var h = height;
+                if (h <= 0.5 || w <= 0.5) return;
+
+                var r = Math.min(rBase, h * 0.5, w * 0.25);
+
+                // 1. Fill unified polygon (concave top-left + convex bottom-left)
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(w, 0);
+                ctx.lineTo(w, h);
+                ctx.lineTo(r * 2, h);
+                ctx.arcTo(r, h, r, h - r, r);
+                ctx.lineTo(r, r);
+                ctx.arcTo(r, 0, 0, 0, r);
+                ctx.closePath();
+                ctx.fillStyle = fillColor;
+                ctx.fill();
+
+                // 2. Stroke ONLY exposed outer edges (top seam & right screen edge stay unstroked)
+                ctx.beginPath();
+                ctx.moveTo(0, 0.5);
+                ctx.arcTo(r + 0.5, 0.5, r + 0.5, r, r);
+                ctx.lineTo(r + 0.5, Math.max(r, h - r));
+                ctx.arcTo(r + 0.5, h - 0.5, r * 2, h - 0.5, r);
+                ctx.lineTo(w, h - 0.5);
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = strokeColor;
+                ctx.stroke();
+            }
         }
 
         states: [
             State {
                 name: "closed"
                 when: !PanelState.isOpen
-                PropertyChanges { target: panelContent; height: 0; opacity: 0.0 }
+                PropertyChanges { target: panelContainer; height: 0; opacity: 0.0 }
                 PropertyChanges { target: profileCard; opacity: 0.0; transformY: -Scaling.px(24); scale: 0.96 }
                 PropertyChanges { target: sliders; opacity: 0.0; transformY: -Scaling.px(20); scale: 0.96 }
                 PropertyChanges { target: powerRow; opacity: 0.0; transformY: Scaling.px(16); scale: 0.96 }
@@ -54,7 +98,7 @@ PanelWindow {
             State {
                 name: "open"
                 when: PanelState.isOpen
-                PropertyChanges { target: panelContent; height: sidePanelWindow.height; opacity: 1.0 }
+                PropertyChanges { target: panelContainer; height: sidePanelWindow.height; opacity: 1.0 }
                 PropertyChanges { target: profileCard; opacity: 1.0; transformY: 0; scale: 1.0 }
                 PropertyChanges { target: sliders; opacity: 1.0; transformY: 0; scale: 1.0 }
                 PropertyChanges { target: powerRow; opacity: 1.0; transformY: 0; scale: 1.0 }
@@ -65,22 +109,20 @@ PanelWindow {
             Transition {
                 from: "closed"; to: "open"
                 ParallelAnimation {
-                    // 1. Container unrolls down from the bar like a liquid curtain
                     NumberAnimation {
-                        target: panelContent
+                        target: panelContainer
                         property: "height"
                         duration: 420
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: [0.05, 0.7, 0.1, 1.0, 1.0, 1.0]
                     }
                     NumberAnimation {
-                        target: panelContent
+                        target: panelContainer
                         property: "opacity"
                         duration: 180
                         easing.type: Easing.OutCubic
                     }
 
-                    // 2. ProfileCard settles first
                     SequentialAnimation {
                         PauseAnimation { duration: 60 }
                         ParallelAnimation {
@@ -90,7 +132,6 @@ PanelWindow {
                         }
                     }
 
-                    // 3. Sliders cascade slightly behind
                     SequentialAnimation {
                         PauseAnimation { duration: 110 }
                         ParallelAnimation {
@@ -100,7 +141,6 @@ PanelWindow {
                         }
                     }
 
-                    // 4. PowerRow rises softly from the bottom
                     SequentialAnimation {
                         PauseAnimation { duration: 150 }
                         ParallelAnimation {
@@ -114,9 +154,8 @@ PanelWindow {
             Transition {
                 from: "open"; to: "closed"
                 ParallelAnimation {
-                    // Snappy, unified retraction back into the top bar
                     NumberAnimation {
-                        target: panelContent
+                        target: panelContainer
                         property: "height"
                         duration: 280
                         easing.type: Easing.BezierSpline
@@ -129,7 +168,7 @@ PanelWindow {
                         easing.type: Easing.InQuad
                     }
                     NumberAnimation {
-                        target: panelContent
+                        target: panelContainer
                         property: "opacity"
                         duration: 260
                         easing.type: Easing.InCubic
@@ -138,9 +177,11 @@ PanelWindow {
             }
         ]
 
-        // Fixed-height layout container prevents ColumnLayout from squishing widgets during the height unroll
+        // Fixed-size stage aligned to the 440px panel body (to the right of the concave fillet)
         Item {
-            width: parent.width
+            anchors.top: parent.top
+            anchors.right: parent.right
+            width: sidePanelWindow.panelWidth
             height: sidePanelWindow.height
 
             ColumnLayout {
