@@ -49,7 +49,9 @@ PanelWindow {
                 color: Qt.alpha(Visual.outlineVariant, 0.6)
             }
 
-            WindowInfo {}
+	    WindowInfo {
+		id: windowInfo
+	    }
 
             Item { Layout.fillWidth: true }
 
