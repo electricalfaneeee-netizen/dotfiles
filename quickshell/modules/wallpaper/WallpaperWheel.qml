@@ -144,7 +144,7 @@ PanelWindow {
         }
 
         function handleWheelDelta(wheel) {
-            if (wheelRepeater.count <= wallpaperWheel.maxVisibleSlots) return
+            if (Wallpaper.allWallpapers.length <= 0) return
 
             let delta = 0
             if (wheel.angleDelta.y !== 0 || wheel.angleDelta.x !== 0) {
@@ -169,7 +169,7 @@ PanelWindow {
             const threshold = 120
             while (Math.abs(wallpaperWheel.scrollAccumulator) >= threshold) {
                 const step = wallpaperWheel.scrollAccumulator > 0 ? -1 : 1
-                wallpaperWheel.targetScrollIndex += step
+                stepSelection(step)
                 wallpaperWheel.scrollAccumulator += (wallpaperWheel.scrollAccumulator > 0 ? -threshold : threshold)
             }
 
