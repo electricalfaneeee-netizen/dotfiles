@@ -11,9 +11,7 @@ Rectangle {
     Layout.fillWidth: true
     implicitHeight: Scaling.px(80)
     radius: Scaling.px(14)
-    color: Visual.surfaceContainer
-    border.width: 1
-    border.color: Qt.alpha(Visual.outlineVariant, 0.5)
+    color: Qt.alpha(Visual.surfaceContainer, 0.5)
 
     property string user: Quickshell.env("USER") || "user"
     property string hostname: ""
