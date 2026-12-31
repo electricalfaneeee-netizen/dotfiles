@@ -115,7 +115,7 @@ PanelWindow {
             readonly property real centerX: width / 2
             readonly property real centerY: height / 2
             readonly property real baseOrbitRadius: (width / 2) - Scaling.px(28)
-            readonly property real orbitRadius: baseOrbitRadius * (0.86 + 0.14 * wheelWindow.animProgress)
+            readonly property real orbitRadius: baseOrbitRadius * (0.60 + 0.40 * wheelWindow.animProgress)
 
             // Block clicks inside the wheel from closing the scrim
             MouseArea {
