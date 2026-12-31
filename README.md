@@ -1,6 +1,6 @@
 <div align="center">
 
-# wow it's a shell
+# epic rice
 **A dynamic Material You Arch Linux & Hyprland desktop built with Quickshell, `awww`, and `matugen`.**
 
 ![Arch Linux](https://shields.io)
