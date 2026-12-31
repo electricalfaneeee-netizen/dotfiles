@@ -49,7 +49,6 @@ Item {
             }
         }
     }
-
     RowLayout {
         id: contentRow
         anchors.verticalCenter: parent.verticalCenter
@@ -57,8 +56,9 @@ Item {
 
         Rectangle {
             visible: windowInfo.currentLayout !== ""
+            Layout.alignment: Qt.AlignVCenter
             implicitHeight: Scaling.px(22)
-            implicitWidth: layoutBadgeText.implicitWidth + Scaling.px(11)
+            implicitWidth: layoutBadgeText.implicitWidth + Scaling.px(12)
             radius: Scaling.px(7)
             color: Qt.alpha(Visual.surfaceContainer, 0.85)
             border.width: 1
@@ -67,8 +67,10 @@ Item {
             Text {
                 id: layoutBadgeText
                 anchors.centerIn: parent
-		leftPadding: Scaling.px(2)
-		topPadding: Scaling.px(2)
+                anchors.horizontalCenterOffset: 1
+		anchors.verticalCenterOffset: 1.5
+                verticalAlignment: Text.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
                 text: windowInfo.currentLayout.toUpperCase()
                 color: Visual.tertiary
                 font {
@@ -81,7 +83,9 @@ Item {
         }
 
         Text {
+            Layout.alignment: Qt.AlignVCenter
             Layout.maximumWidth: Scaling.px(250)
+            verticalAlignment: Text.AlignVCenter
             text: windowInfo.activeWindow
             elide: Text.ElideRight
             color: Visual.onSurface
