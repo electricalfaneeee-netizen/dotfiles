@@ -272,7 +272,7 @@ PanelWindow {
 
             // Clean collapsed overflow pill anchored at the bottom gap (replaces cluttered thumbnail pile)
             Rectangle {
-                readonly property int overflowCount: Math.max(0, wheelRepeater.count - wallpaperWheel.maxVisibleSlots)
+                readonly property int overflowCount: Math.max(0, wheelRepeater.count - wallpaperWheel.maxVisibleSlots - 1)
                 visible: overflowCount > 0 && wheelWindow.animProgress > 0.15
                 opacity: wheelWindow.animProgress
                 anchors.horizontalCenter: parent.horizontalCenter
