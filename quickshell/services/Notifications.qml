@@ -44,7 +44,7 @@ Singleton {
     }
 
     function clearNotifs() {
-	notifView.setText()
+	notifView.setText("")
     }
 }
 
