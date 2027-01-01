@@ -278,6 +278,7 @@ PanelWindow {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: Scaling.px(14)
+		anchors.verticalCenterOffset: Scaling.px(36) * (1 - wheelWindow.animProgress)
                 z: 45
                 implicitHeight: Scaling.px(26)
                 implicitWidth: overflowRow.implicitWidth + Scaling.px(16)
