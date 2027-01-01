@@ -42,4 +42,9 @@ Singleton {
 	path: notif.notifFile
 	blockLoading: true
     }
+
+    function clearNotifs() {
+	notifView.setText()
+    }
 }
+
