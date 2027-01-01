@@ -9,6 +9,15 @@ Singleton {
     id: notif
 
     readonly property string notifFile: "/tmp/notifs.json"
+    property var history: []
+    property bool dnd: false
+
+    Component.onCompleted: {
+	const raw = notifView.text().trim()
+	if (raw !== "") {
+	    notif.history = raw.split("\n").map(line => JSON.parse(line))
+	}
+    }
 
     NotificationServer {
 	id: notifServer
@@ -19,7 +28,7 @@ Singleton {
 	onNotification: (n) => {
 	    n.tracked = true
 
-            const entry = JSON.stringify({
+            const entry = {
                 id: n.id,
                 image: n.image,
                 appIcon: n.appIcon,
@@ -31,9 +40,10 @@ Singleton {
                     identifier: a.identifier,
                     text: a.text
                 }))
-            })
+            }
 
-            notifView.setText(notifView.text() + entry + "\n")
+	    notif.history = [entry, ...notif.history]
+	    notifView.setText(notif.history.map(item => JSON.stringify(item)).join("\n"))
 	}
     }
 
@@ -44,6 +54,7 @@ Singleton {
     }
 
     function clearNotifs() {
+	notif.history = []
 	notifView.setText("")
     }
 }
