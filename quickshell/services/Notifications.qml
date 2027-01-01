@@ -10,6 +10,7 @@ Singleton {
 
     readonly property string notifFile: "/tmp/notifs.json"
     property var history: []
+    property var liveNotifs: ({})
     property bool dnd: false
 
     Component.onCompleted: {
@@ -27,6 +28,9 @@ Singleton {
 	persistenceSupported: true
 	onNotification: (n) => {
 	    n.tracked = true
+
+	    liveNotifs[n.id] = n
+	    n.closed.connect(() => { delete liveNotifs[n.id] })
 
             const entry = {
                 id: n.id,
@@ -56,6 +60,14 @@ Singleton {
     function clearNotifs() {
 	notif.history = []
 	notifView.setText("")
+    }
+
+    function invokeAction(notifId, actionId) {
+	if (!(notifId in liveNotifs)) return
+	const live = liveNotifs[notifId]
+	const action = Object.values(live.actions).find(a => a.identifier === actionId)
+	action.invoke()
+	live.resident ? "" : live.dismiss()
     }
 }
 
