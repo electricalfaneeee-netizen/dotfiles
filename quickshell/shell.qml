@@ -1,6 +1,7 @@
 import "theme"
 import "services"
 import "modules/bar"
+import "modules/notifications"
 import "modules/sidepanel"
 import "modules/osd"
 import "modules/wallpaper"
@@ -15,6 +16,10 @@ ShellRoot {
 	    required property ShellScreen modelData
 
 	    Bar {
+		screen: modelData
+	    }
+
+	    NotifPopups {
 		screen: modelData
 	    }
 
