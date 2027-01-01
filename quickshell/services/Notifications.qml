@@ -58,6 +58,8 @@ Singleton {
     }
 
     function clearNotifs() {
+	Object.values(liveNotifs).forEach(n => n.dismiss())
+	liveNotifs = ({})
 	notif.history = []
 	notifView.setText("")
     }
