@@ -48,7 +48,7 @@ Rectangle {
             font { family: Visual.fontFamily; pixelSize: Scaling.sp(13); bold: true }
         }
         Text {
-            text: "\uf054"
+            text: "\uf078"
             color: PanelState.isOpen ? Visual.tertiary : Visual.onSurfaceVariant
             font { family: "Symbols Nerd Font"; pixelSize: Scaling.sp(10) }
             rotation: PanelState.isOpen ? 180 : 0
