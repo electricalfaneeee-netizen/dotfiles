@@ -33,7 +33,7 @@ Singleton {
                 }))
             })
 
-            notifView.setText(fileView.text() + entry + "\n")
+            notifView.setText(notifView.text() + entry + "\n")
 	}
     }
 
