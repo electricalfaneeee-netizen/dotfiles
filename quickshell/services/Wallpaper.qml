@@ -11,10 +11,10 @@ Singleton {
     readonly property string rotDir: wallDir + "/rotation"
     readonly property string stateFile: "/tmp/qs_wallpaper_state.json"
 
-    // Customizable 10h -> 6h -> 8h schedule
-    property int cycleStartHour: 0
-    property int slot1Hours: 10 // 00:00 - 10:00
-    property int slot2Hours: 6  // 10:00 - 16:00 (remaining 8h is slot 3: 16:00 - 24:00)
+    // Optimal Circadian Schedule
+    property int cycleStartHour: 8
+    property int slot1Hours: 5 // 08:00 - 13:00
+    property int slot2Hours: 6  // 13:00 - 19:00 (remaining 13h is slot 3: 19:00 - 08:00)
 
     property bool autoRotate: true
     property string currentWallpaper: ""
