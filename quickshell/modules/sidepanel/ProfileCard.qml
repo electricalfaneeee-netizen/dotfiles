@@ -59,6 +59,7 @@ Rectangle {
 	anchors.centerIn: parent
 
         Text {
+	    Layout.alignment: Qt.AlignHCenter
             text: `${profileCard.user}<font color="${Visual.tertiary}">@</font>${profileCard.hostname}`
             color: Visual.onSurface
             font { family: Visual.fontFamily; pixelSize: Scaling.sp(16); weight: Font.Medium }
@@ -71,6 +72,7 @@ Rectangle {
 	}
 
         Row {
+	    Layout.alignment: Qt.AlignHCenter
             spacing: Scaling.px(6)
 
             Text {
