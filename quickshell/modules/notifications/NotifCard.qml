@@ -40,6 +40,9 @@ Rectangle {
         return Qt.alpha(Visual.outlineVariant, 0.50)
     }
 
+    Behavior on border.color { ColorAnimation { duration: 150 } }
+    Behavior on color { ColorAnimation { duration: 150 } }
+
     HoverHandler {
         id: cardHover
     }
@@ -116,6 +119,7 @@ Rectangle {
                         Layout.preferredWidth: Scaling.px(20)
                         Layout.preferredHeight: Scaling.px(20)
                         opacity: (cardHover.hovered || card.isPopup) ? 1.0 : 0.45
+                        Behavior on opacity { NumberAnimation { duration: 140 } }
 
                         Text {
                             anchors.centerIn: parent
@@ -126,6 +130,7 @@ Rectangle {
                                 pixelSize: Scaling.sp(11)
                                 weight: Font.Medium
                             }
+                            Behavior on color { ColorAnimation { duration: 120 } }
                         }
 
                         MouseArea {
@@ -189,6 +194,9 @@ Rectangle {
                     border.color: actionMouse.containsMouse
                                   ? Qt.alpha(Visual.tertiary, 0.70)
                                   : Qt.alpha(Visual.outlineVariant, 0.45)
+
+                    Behavior on color { ColorAnimation { duration: 140 } }
+                    Behavior on border.color { ColorAnimation { duration: 140 } }
 
                     Text {
                         anchors.centerIn: parent
