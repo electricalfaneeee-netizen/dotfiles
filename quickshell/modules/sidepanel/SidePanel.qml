@@ -94,6 +94,7 @@ PanelWindow {
                 when: !PanelState.isOpen
                 PropertyChanges { target: panelContainer; height: 0; opacity: 0.0 }
                 PropertyChanges { target: profileCard; opacity: 0.0; transformY: -Scaling.px(24); scale: 0.96 }
+		PropertyChanges { target: notifHistory; opacity: 0.0; transformY: -Scaling.px(22); scale: 0.96}
                 PropertyChanges { target: sliders; opacity: 0.0; transformY: -Scaling.px(20); scale: 0.96 }
                 PropertyChanges { target: powerRow; opacity: 0.0; transformY: Scaling.px(16); scale: 0.96 }
             },
@@ -102,6 +103,7 @@ PanelWindow {
                 when: PanelState.isOpen
                 PropertyChanges { target: panelContainer; height: sidePanelWindow.height; opacity: 1.0 }
                 PropertyChanges { target: profileCard; opacity: 1.0; transformY: 0; scale: 1.0 }
+                PropertyChanges { target: notifHistory; opacity: 1.0; transformY: 0; scale: 1.0 }
                 PropertyChanges { target: sliders; opacity: 1.0; transformY: 0; scale: 1.0 }
                 PropertyChanges { target: powerRow; opacity: 1.0; transformY: 0; scale: 1.0 }
             }
@@ -137,6 +139,15 @@ PanelWindow {
                             }
                         }
 
+			SequentialAnimation {
+			    PauseAnimation { duration: 75 }
+			    ParallelAnimation {
+                                NumberAnimation { target: notifHistory; property: "opacity"; duration: 260; easing.type: Easing.OutCubic }
+                                NumberAnimation { target: notifHistory; property: "transformY"; duration: 340; easing.type: Easing.OutQuint }
+                                NumberAnimation { target: notifHistory; property: "scale"; duration: 340; easing.type: Easing.OutQuint }
+			    }
+			}
+
                         SequentialAnimation {
                             PauseAnimation { duration: 95 }
                             ParallelAnimation {
@@ -169,7 +180,7 @@ PanelWindow {
                         easing.bezierCurve: [0.3, 0.0, 0.8, 0.15, 1.0, 1.0]
                     }
                     NumberAnimation {
-                        targets: [profileCard, sliders, powerRow]
+                        targets: [profileCard, notifHistory, sliders, powerRow]
                         property: "opacity"
                         duration: 120
                         easing.type: Easing.InQuad
@@ -201,6 +212,12 @@ PanelWindow {
                     property real transformY: 0
                     transform: Translate { y: profileCard.transformY }
                 }
+
+		NotifHistory {
+		    id: notifHistory
+		    property real transformY: 0
+		    transform: Translate { y: notifHistory.transformY }
+		}
 
                 Sliders {
                     id: sliders
